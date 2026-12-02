@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T12:00:00Z",
+  "title": "Design System: opencontabil",
+  "extensions": {
+    "colorMeta": {
+      "institutional-blue": { "role": "primary", "displayName": "Azul Institucional", "tonalRamp": ["#0E2350", "#16367A", "#1E4CA8", "#1E6BE6", "#3B82F6", "#60A0FA", "#A6C8FC", "#E8F0FD"] },
+      "blue-selected": { "role": "primary", "displayName": "Azul Selecionado" },
+      "night-app": { "role": "neutral", "displayName": "Noite do App", "tonalRamp": ["#070C14", "#0B111B", "#121A27", "#161F2E", "#1C2636", "#232E40", "#33415A", "#76839A"] },
+      "night-card": { "role": "neutral", "displayName": "Noite do Card" },
+      "night-subtle": { "role": "neutral", "displayName": "Noite Sutil" },
+      "night-muted": { "role": "neutral", "displayName": "Noite Fosca" },
+      "night-elevated": { "role": "neutral", "displayName": "Noite Elevada" },
+      "night-border": { "role": "neutral", "displayName": "Borda" },
+      "night-border-strong": { "role": "neutral", "displayName": "Borda Forte" },
+      "title-ink": { "role": "neutral", "displayName": "Tinta de Título" },
+      "text-body": { "role": "neutral", "displayName": "Texto" },
+      "text-muted": { "role": "neutral", "displayName": "Texto de Apoio" },
+      "text-subtle": { "role": "neutral", "displayName": "Texto Sutil" },
+      "tone-info": { "role": "semantic", "displayName": "Info / Em andamento" },
+      "tone-success": { "role": "semantic", "displayName": "Sucesso / Concluído" },
+      "tone-warning": { "role": "semantic", "displayName": "Atenção / Perto do prazo" },
+      "tone-danger": { "role": "semantic", "displayName": "Perigo / Vencido" },
+      "tone-neutral": { "role": "semantic", "displayName": "Neutro / A fazer" },
+      "paper-app": { "role": "neutral", "displayName": "Papel — Fundo" },
+      "paper-card": { "role": "neutral", "displayName": "Papel — Card" },
+      "paper-border": { "role": "neutral", "displayName": "Papel — Borda" },
+      "paper-blue": { "role": "primary", "displayName": "Papel — Azul" },
+      "paper-navy": { "role": "neutral", "displayName": "Papel — Azul-marinho" },
+      "paper-text": { "role": "neutral", "displayName": "Papel — Texto" },
+      "brand-bar-light": { "role": "brand", "displayName": "Marca — Barra clara" },
+      "brand-bar-mid": { "role": "brand", "displayName": "Marca — Barra média" },
+      "brand-bar-deep": { "role": "brand", "displayName": "Marca — Barra funda" }
+    },
+    "typographyMeta": {
+      "page-title": { "displayName": "Título de página", "purpose": "Título de cada módulo na Page." },
+      "section": { "displayName": "Seção", "purpose": "Títulos de seção dentro da página." },
+      "card-title": { "displayName": "Título de card", "purpose": "SectionCard e modais." },
+      "stat": { "displayName": "Indicador", "purpose": "Valor grande e tabular dos StatCards." },
+      "body": { "displayName": "Corpo", "purpose": "Texto padrão, campos e botões." },
+      "support": { "displayName": "Apoio", "purpose": "Descrições, células de tabela, navegação." },
+      "label": { "displayName": "Rótulo", "purpose": "Badges de status e chips." }
+    },
+    "shadows": [
+      { "name": "sm", "value": "0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px -6px rgba(0, 0, 0, 0.45)", "purpose": "Cards e indicadores em repouso (escuro)." },
+      { "name": "md", "value": "0 6px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.35)", "purpose": "Hover de card clicável, dropdowns, popovers." },
+      { "name": "lg", "value": "0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 4px 8px -4px rgba(0, 0, 0, 0.4)", "purpose": "Modais e gavetas." },
+      { "name": "focus-ring", "value": "0 0 0 3px rgba(59, 130, 246, 0.25)", "purpose": "Halo de foco dos campos." }
+    ],
+    "motion": [
+      { "name": "state", "value": "0.15s ease", "purpose": "Hover de navegação, cards clicáveis e botões." },
+      { "name": "reveal-in", "value": "0.2s ease-out", "purpose": "Elementos que surgem no hover (círculo de concluir do Kanban)." },
+      { "name": "reveal-out", "value": "0.3s ease", "purpose": "Saída mais lenta do mesmo elemento." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal do cabeçalho da página.",
+      "html": "<button class=\"ds-btn-primary\">Novo cliente</button>",
+      "css": ".ds-btn-primary { height: 34px; padding: 0 15px; border: none; border-radius: 8px; background: #3B82F6; color: #fff; font: 500 14px 'Geist Variable', system-ui, sans-serif; cursor: pointer; transition: background 0.15s ease; } .ds-btn-primary:hover { background: #60A0FA; } .ds-btn-primary:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão padrão",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Ações secundárias, com borda forte.",
+      "html": "<button class=\"ds-btn-default\">Exportar</button>",
+      "css": ".ds-btn-default { height: 34px; padding: 0 15px; border: 1px solid #33415A; border-radius: 8px; background: #161F2E; color: #D8DFE8; font: 500 14px 'Geist Variable', system-ui, sans-serif; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; } .ds-btn-default:hover { border-color: #60A0FA; color: #60A0FA; } .ds-btn-default:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto com halo azul no foco.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar cliente\" />",
+      "css": ".ds-input { height: 34px; padding: 0 11px; border: 1px solid #33415A; border-radius: 8px; background: #121A27; color: #D8DFE8; font: 14px 'Geist Variable', system-ui, sans-serif; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input::placeholder { color: #76839A; } .ds-input:hover { border-color: #60A0FA; } .ds-input:focus { outline: none; border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }"
+    },
+    {
+      "name": "Navegação do topo",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Pílulas de módulo; a aberta em azul selecionado.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-item\">Visão Geral</button><button class=\"ds-nav-item ds-nav-active\">Inteligência Contábil ▾</button><button class=\"ds-nav-item\">Gestão Contábil ▾</button><button class=\"ds-nav-item\">Controle ▾</button></nav>",
+      "css": ".ds-nav { display: flex; gap: 4px; padding: 14px; background: #0B111B; } .ds-nav-item { height: 36px; padding: 0 14px; border: none; border-radius: 999px; background: transparent; color: #D8DFE8; font: 500 13px 'Geist Variable', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; } .ds-nav-item:hover { background: #1C2636; } .ds-nav-item:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; } .ds-nav-active, .ds-nav-active:hover { background: rgba(59, 130, 246, 0.16); color: #7EB0FA; }"
+    },
+    {
+      "name": "Badge de status",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Escala semântica única: relevância, status e prazo.",
+      "html": "<span class=\"ds-badge ds-success\">Pago</span> <span class=\"ds-badge ds-warning\">Vence amanhã</span> <span class=\"ds-badge ds-danger\">Vencido</span> <span class=\"ds-badge ds-info\">Em andamento</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 6px; font: 500 11px 'Geist Variable', system-ui, sans-serif; } .ds-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ds-success { background: rgba(52, 190, 120, 0.14); color: #5CC98F; } .ds-warning { background: rgba(242, 170, 60, 0.14); color: #F2B65A; } .ds-danger { background: rgba(239, 83, 80, 0.14); color: #F2867B; } .ds-info { background: rgba(59, 130, 246, 0.16); color: #7EB0FA; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Assuntos e fontes, sem estado.",
+      "html": "<span class=\"ds-chip\">ICMS</span> <span class=\"ds-chip\">CONFAZ</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); color: #A9B4C4; font: 500 11px 'Geist Variable', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Indicador",
+      "kind": "card",
+      "refersTo": "stat-card",
+      "description": "Ícone em círculo, rótulo, valor tabular e apoio; sobe 1px no hover quando clicável.",
+      "html": "<button class=\"ds-stat\"><span class=\"ds-stat-icon\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/></svg></span><span class=\"ds-stat-texts\"><span class=\"ds-stat-label\">Prazos em 14 dias</span><span class=\"ds-stat-value\">12</span><span class=\"ds-stat-hint\">3 vencem esta semana</span></span></button>",
+      "css": ".ds-stat { display: flex; align-items: center; gap: 16px; width: 280px; padding: 18px 20px; border: 1px solid #232E40; border-radius: 12px; background: #121A27; box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 4px 12px -6px rgba(0,0,0,0.45); text-align: left; font-family: 'Geist Variable', system-ui, sans-serif; cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; } .ds-stat:hover { border-color: #33415A; box-shadow: 0 6px 16px -4px rgba(0,0,0,0.5), 0 2px 4px -2px rgba(0,0,0,0.35); transform: translateY(-1px); } .ds-stat:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; } .ds-stat-icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(59, 130, 246, 0.16); color: #6EA5FA; flex-shrink: 0; } .ds-stat-texts { display: flex; flex-direction: column; gap: 2px; } .ds-stat-label { font-size: 13px; font-weight: 500; color: #9AA6B8; } .ds-stat-value { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; color: #EEF2F8; font-variant-numeric: tabular-nums; } .ds-stat-hint { font-size: 12px; color: #76839A; }"
+    },
+    {
+      "name": "Cartão do Kanban",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Cartão dos Quadros: no hover, anel azul, círculo de concluir e título deslizando sem mudar a altura.",
+      "html": "<div class=\"ds-kcard\" tabindex=\"0\"><div class=\"ds-kcard-row\"><span class=\"ds-kcard-done\"></span><span class=\"ds-kcard-title\">Conciliar extrato bancário de novembro</span></div><div class=\"ds-kcard-badges\"><span class=\"ds-kcard-badge\">02 dez</span><span class=\"ds-kcard-badge\">1/3</span></div></div>",
+      "css": ".ds-kcard { width: 260px; padding: 8px 10px; border: 1px solid #232E40; border-radius: 8px; background: #121A27; box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 4px 12px -6px rgba(0,0,0,0.45); font-family: 'Geist Variable', system-ui, sans-serif; cursor: pointer; } .ds-kcard:hover, .ds-kcard:focus-visible { outline: none; border-color: #7EB0FA; box-shadow: 0 0 0 1px #7EB0FA; } .ds-kcard-row { position: relative; padding-right: 58px; } .ds-kcard-done { position: absolute; top: 3px; left: 0; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #9AA6B8; opacity: 0; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.3s ease; } .ds-kcard-title { display: block; font-size: 13px; line-height: 1.4; color: #D8DFE8; transition: transform 0.3s ease; } .ds-kcard:hover .ds-kcard-done, .ds-kcard:focus-visible .ds-kcard-done { opacity: 1; transform: scale(1); transition: opacity 0.2s ease-out, transform 0.2s ease-out; } .ds-kcard:hover .ds-kcard-title, .ds-kcard:focus-visible .ds-kcard-title { transform: translateX(22px); transition: transform 0.2s ease-out; } .ds-kcard-badges { display: flex; gap: 6px; margin-top: 6px; } .ds-kcard-badge { padding: 1px 6px; border-radius: 6px; font-size: 12px; color: #9AA6B8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Painel de Controle",
+    "overview": "O opencontabil é um instrumento de trabalho: o contador abre de manhã e lê, num relance, o que mudou na legislação, o que vence, quem deve e em que pé estão os projetos. Cada tela se comporta como um painel de instrumentos — superfícies escuras e calmas que não competem com a informação, e cor reservada para estado (vencido, pago, lido, concluído). O azul institucional é o ponteiro: marca a ação principal, o item selecionado e o foco, e quase nada mais.\n\nA densidade é de ferramenta, não de vitrine: tabelas compactas, cards com título curto, indicadores com número grande e tabular. Os componentes são firmes e diretos — bordas visíveis, botões com contorno claro, ações sempre à vista no cabeçalho da página. Padrões que o contador já conhece (Trello nos Quadros, planilha nas tabelas, menu de grupos no topo) são aproveitados em vez de reinventados.\n\nOs dois esquemas têm o mesmo peso. O escuro é o padrão de abertura; o claro (\"Claro\" no menu do perfil, e o papel do relatório A4 em qualquer aparência) usa a mesma estrutura de tokens com valores próprios. Todo componente lê só variáveis CSS e precisa funcionar nos dois sem saber em qual está.",
+    "keyCharacteristics": [
+      "Fundo azul-noite em camadas tonais (app → card → sutil → elevado), sem gradientes decorativos.",
+      "Um único acento: o azul institucional. Verde, âmbar, vermelho e cinza só como escala semântica de estado.",
+      "Geist em todo o sistema; números tabulares em tabelas e indicadores.",
+      "Cantos suaves e consistentes: 6 / 8 / 12 px e pílula.",
+      "Cabeçalho de página com título, ações à direita e, quando a página rola, linha divisória fixa."
+    ],
+    "rules": [
+      { "name": "The One Pointer Rule", "body": "Azul institucional é o único acento. Se algo precisa chamar atenção e não é a ação principal, a seleção ou o foco, ele usa a escala semântica — nunca um segundo azul ou uma cor de marca nova.", "section": "colors" },
+      { "name": "The Color Means State Rule", "body": "Verde, âmbar e vermelho significam concluído, perto do prazo e vencido em todos os módulos. Não usar essas cores como decoração.", "section": "colors" },
+      { "name": "The Variables Only Rule", "body": "Componentes leem colors, tones, iconTones e shadows (variáveis CSS). Hex literal em componente quebra o tema claro e o papel.", "section": "colors" },
+      { "name": "The Tabular Numbers Rule", "body": "Todo número que se compara em coluna (tabela, indicador, valor em R$) usa font-variant-numeric: tabular-nums.", "section": "typography" },
+      { "name": "The Lift On Intent Rule", "body": "Card clicável sobe 1px e passa de sm para md no hover, com borda forte. Card que não é clicável não reage ao mouse.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar Page em todo módulo: título, ações à direita e stickyHeader quando a página rola.",
+      "Do tirar toda cor, tamanho, canto e sombra de frontend/src/theme.ts; estilos inline são proibidos pelo lint.",
+      "Do mostrar estado pela escala semântica (StatusBadge, tones) para que o contador saiba sem abrir o item.",
+      "Do conferir toda tela nos dois esquemas (Escuro e Claro) e o relatório em papel.",
+      "Do manter o tamanho dos elementos estável em hover: animar com transform e opacity, não com largura ou altura."
+    ],
+    "donts": [
+      "Don't criar um segundo acento ou usar azul para algo que não é ação, seleção ou foco.",
+      "Don't usar verde, âmbar ou vermelho como decoração.",
+      "Don't escrever hex literal em componente: só as variáveis do tema.",
+      "Don't fazer um card ou cartão mudar de tamanho no hover e empurrar o que está abaixo.",
+      "Don't trocar o padrão da plataforma por um layout próprio de módulo (ex.: tela cheia colorida); o módulo novo entra com o mesmo cabeçalho e área principal."
+    ]
+  }
+}
