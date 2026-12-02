@@ -522,6 +522,7 @@ export function CardModal({ board, cardId, today, onChange, onClose, onManageLab
                     autoSize={{ minRows: 3, maxRows: 16 }}
                     maxLength={20000}
                     placeholder="Adicione uma descrição mais detalhada..."
+                    aria-label="Descrição do cartão"
                     value={description}
                     onFocus={() => setEditingDescription(true)}
                     onChange={(e) => setDescription(e.target.value)}
@@ -577,7 +578,7 @@ export function CardModal({ board, cardId, today, onChange, onClose, onManageLab
                   </CheckItem>
                 ))}
                 <AddItemRow gap={6}>
-                  <Input size="small" placeholder="Adicionar um item..." maxLength={500} value={newItem} onChange={(e) => setNewItem(e.target.value)} onPressEnter={addItem} />
+                  <Input size="small" placeholder="Adicionar um item..." aria-label="Novo item do checklist" maxLength={500} value={newItem} onChange={(e) => setNewItem(e.target.value)} onPressEnter={addItem} />
                   <Button size="small" onClick={addItem} disabled={!newItem.trim()}>
                     Adicionar
                   </Button>
@@ -599,6 +600,7 @@ export function CardModal({ board, cardId, today, onChange, onClose, onManageLab
               autoSize={{ minRows: 1, maxRows: 8 }}
               maxLength={5000}
               placeholder="Escrever um comentário..."
+              aria-label="Novo comentário"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               onPressEnter={(e) => {
@@ -626,6 +628,7 @@ export function CardModal({ board, cardId, today, onChange, onClose, onManageLab
                         <Input.TextArea
                           autoSize={{ minRows: 2, maxRows: 8 }}
                           maxLength={5000}
+                          aria-label="Editar comentário"
                           value={editingComment.text}
                           onChange={(e) => setEditingComment({ id: entry.item.id, text: e.target.value })}
                         />

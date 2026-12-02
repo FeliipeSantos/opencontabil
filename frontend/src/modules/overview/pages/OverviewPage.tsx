@@ -36,9 +36,9 @@ import type { ReceiptListing } from '@/modules/receipts/types';
 import { reformaApi } from '@/modules/reforma/api';
 import { EventModal } from '@/modules/reforma/components/EventModal';
 import { eventSubject, formatDate, isoDay, KIND_GROUPS, kindGroup, relativeDay } from '@/modules/reforma/format';
-import { CALENDAR_PATH } from '@/modules/reforma/search';
+import { CALENDAR_PATH } from '@/modules/reforma/paths';
 import type { CalendarEvent, DocumentPage, Status } from '@/modules/reforma/types';
-import { colors, fontSize, radius } from '@/theme';
+import { colors, fontSize, type IconTone, iconTones, radius } from '@/theme';
 
 // prazos dos próximos 15 dias na lista; o card conta os 7 primeiros
 const LIST_DAYS = 15;
@@ -186,10 +186,14 @@ const Money = styled.span`
   white-space: nowrap;
 `;
 
-const KindTag = styled(Tag)`
+// selo da categoria nas cores do tema (as cores prontas do Ant Design não acompanham o tema claro)
+const KindTag = styled(Tag)<{ $tone: IconTone }>`
   &&& {
     margin: 0;
     flex-shrink: 0;
+    color: ${({ $tone }) => iconTones[$tone].fg};
+    background: ${({ $tone }) => iconTones[$tone].bg};
+    border-color: transparent;
   }
 `;
 
@@ -208,8 +212,6 @@ function BlockBody<T>({ block, rows = 3, children }: { block: Block<T>; rows?: n
   if (block.data === null) return <LoadingState rows={rows} />;
   return <>{children(block.data)}</>;
 }
-
-const TAG_COLOR: Record<string, string> = { orange: 'orange', green: 'green', purple: 'purple', blue: 'blue' };
 
 /** Visão Geral: what needs attention today, from the data the modules already have. */
 export function OverviewPage() {
@@ -365,7 +367,7 @@ export function OverviewPage() {
                                     {relativeDay(event.date, today).replace(/^./, (c) => c.toUpperCase())} · {event.document.title}
                                   </Sub>
                                 </Texts>
-                                <KindTag color={TAG_COLOR[group.tone]}>{group.label}</KindTag>
+                                <KindTag $tone={group.tone}>{group.label}</KindTag>
                               </button>
                             </Item>
                           );

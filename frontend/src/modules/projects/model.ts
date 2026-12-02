@@ -188,6 +188,22 @@ export function moveActivity(project: Project, sourceId: number, targetId: numbe
   return { project: next, selectedId: nextSelected };
 }
 
+/** Moves an activity one step up (-1) or down (+1): the reorder used by touch and keyboard. */
+export function shiftActivity(project: Project, activityId: number, delta: -1 | 1, selectedId: number | null): { project: Project; selectedId: number | null } {
+  let nextSelected = selectedId;
+  const next = update(project, (p) => {
+    const from = p.activities.findIndex((a) => a.id === activityId);
+    const to = from + delta;
+    if (from === -1 || to < 0 || to >= p.activities.length) return;
+    const selected = p.activities.find((a) => a.id === selectedId) ?? null;
+    const [moved] = p.activities.splice(from, 1);
+    p.activities.splice(to, 0, moved);
+    renumber(p);
+    if (selected) nextSelected = selected.id;
+  });
+  return { project: next, selectedId: nextSelected };
+}
+
 // ---------- sub-activities ----------
 
 export function toggleSubActivity(project: Project, activityId: number, index: number, completed: boolean): Project {
@@ -216,6 +232,17 @@ export function moveSubActivity(project: Project, activityId: number, from: numb
     if (!subs || from === to || !subs[from] || !subs[to]) return;
     const [moved] = subs.splice(from, 1);
     subs.splice(from < to ? to - 1 : to, 0, moved);
+  });
+}
+
+/** Moves a sub-activity one step up (-1) or down (+1). */
+export function shiftSubActivity(project: Project, activityId: number, index: number, delta: -1 | 1): Project {
+  return update(project, (p) => {
+    const subs = findActivity(p, activityId)?.subActivities;
+    const to = index + delta;
+    if (!subs?.[index] || to < 0 || to >= subs.length) return;
+    const [moved] = subs.splice(index, 1);
+    subs.splice(to, 0, moved);
   });
 }
 

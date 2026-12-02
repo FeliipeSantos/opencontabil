@@ -11,7 +11,7 @@ import { boardsApi } from '@/modules/boards/api';
 import { CreateBoardModal } from '@/modules/boards/components/CreateBoardModal';
 import { boardPath } from '@/modules/boards/paths';
 import type { BoardColor, BoardSummary } from '@/modules/boards/types';
-import { colors, fontSize, iconTones, radius, shadows } from '@/theme';
+import { colors, fontSize, iconTones, radius, REDUCED_MOTION, shadows } from '@/theme';
 
 const Grid = styled.div`
   display: grid;
@@ -50,6 +50,12 @@ const Tile = styled.button<{ $color: BoardColor }>`
     border-color: ${colors.borderStrong};
     box-shadow: ${shadows.md};
     transform: translateY(-1px);
+  }
+
+  @media ${REDUCED_MOTION} {
+    &:hover {
+      transform: none;
+    }
   }
 
   &:focus-visible {

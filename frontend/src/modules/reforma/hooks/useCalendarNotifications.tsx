@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { NotificationGroup, NotificationItem } from '@/core/layout/notifications';
 import { reformaApi } from '@/modules/reforma/api';
 import { eventSubject, formatDate, isoDay, relativeDay } from '@/modules/reforma/format';
-import { CALENDAR_PATH } from '@/modules/reforma/search';
+import { CALENDAR_PATH } from '@/modules/reforma/paths';
 import type { CalendarEvent, RecurringReview } from '@/modules/reforma/types';
 
 const REFRESH_MS = 5 * 60 * 1000;

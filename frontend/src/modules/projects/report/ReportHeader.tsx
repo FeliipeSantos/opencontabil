@@ -51,8 +51,8 @@ const DateField = styled.span`
   }
 
   &:hover {
-    background-color: rgba(26, 115, 232, 0.12);
-    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    background-color: color-mix(in srgb, ${colors.blue} 12%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, ${colors.blue} 20%, transparent);
   }
 
   &:focus-within {

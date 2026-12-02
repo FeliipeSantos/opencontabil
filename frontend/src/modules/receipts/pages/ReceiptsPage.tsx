@@ -29,7 +29,7 @@ import { ReceiptsReport, type ReportView } from '@/modules/receipts/components/R
 import { ServiceTypesModal } from '@/modules/receipts/components/ServiceTypesModal';
 import { balanceState, OTHER_SERVICE, PAYMENT_METHODS, serviceLabel, totals } from '@/modules/receipts/format';
 import type { Receipt, ReceiptInput, ReceiptListing, ServiceType } from '@/modules/receipts/types';
-import { colors } from '@/theme';
+import { colors, shadows } from '@/theme';
 
 const StatsRow = styled.div`
   display: grid;
@@ -61,7 +61,7 @@ const NewButton = styled(Button)`
   &&& {
     height: 44px;
     padding-inline: 22px;
-    box-shadow: 0 8px 18px -8px rgba(30, 107, 230, 0.6);
+    box-shadow: ${shadows.accent};
   }
 `;
 

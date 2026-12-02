@@ -65,7 +65,7 @@ export function PageHeader({ title, description, icon, onBack, backLabel = 'Volt
         {onBack && <BackButton type="text" icon={<ArrowLeftOutlined />} onClick={onBack} aria-label={backLabel} title={backLabel} />}
         {icon && <Icon aria-hidden>{icon}</Icon>}
         <div>
-          <Title level={2}>{title}</Title>
+          <Title level={1}>{title}</Title>
           {description && <Description type="secondary">{description}</Description>}
         </div>
       </Heading>

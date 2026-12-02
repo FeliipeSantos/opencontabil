@@ -5,7 +5,7 @@ import { statusTone } from '@/modules/projects/model';
 import { BASE_ZOOM } from '@/modules/projects/report/print';
 import { type Accent, PRINT_PAGE_WIDTH, PrintOnly, StatusBadge } from '@/modules/projects/report/styles';
 import type { Project } from '@/modules/projects/types';
-import { colors } from '@/theme';
+import { colors, palette, tones } from '@/theme';
 
 // detalhamento em fluxo: as atividades seguem uma embaixo da outra e a folha só vira quando enche
 const DetailFlow = styled.div`
@@ -13,7 +13,7 @@ const DetailFlow = styled.div`
   width: ${PRINT_PAGE_WIDTH}px;
   margin: 0 auto;
   padding: 0 50px;
-  background-color: #fff;
+  background-color: ${palette.white};
 
   /* mesma escala da folha do relatório (a altura não é ajustada: a paginação é do navegador) */
   @media print {
@@ -150,13 +150,14 @@ const Grid = styled.div`
   gap: 14px;
 `;
 
-const accent = { blue: colors.blue, green: colors.green, orange: colors.orange } as const;
+// cor de cada quadro do resumo: texto com contraste de leitura (o laranja sólido ficava em 2,5:1 no papel)
+const accent = { blue: colors.blue, green: colors.green, orange: tones.warning.fg } as const;
 
+// borda inteira levemente tingida com a cor do quadro, no lugar da faixa grossa só no topo
 const ListCard = styled.div<{ $accent: Accent }>`
   border-radius: 8px;
   padding: 10px 14px;
-  border: 1px solid ${colors.border};
-  border-top: 3px solid ${({ $accent }) => accent[$accent]};
+  border: 1px solid color-mix(in srgb, ${({ $accent }) => accent[$accent]} 40%, ${colors.border});
 
   h4 {
     font-size: 0.8rem;

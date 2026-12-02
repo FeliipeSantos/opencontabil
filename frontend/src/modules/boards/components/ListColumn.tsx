@@ -1,4 +1,4 @@
-import { CloseOutlined, DeleteOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ArrowRightOutlined, CloseOutlined, DeleteOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { App, Button, Dropdown, Input } from 'antd';
 import { type DragEvent, Fragment, useState } from 'react';
 import styled from 'styled-components';
@@ -114,6 +114,10 @@ interface ListColumnProps {
   onArchiveCard: (cardId: string) => void;
   onRename: (title: string) => void;
   onRemove: () => void;
+  /** Moves the list one place left (-1) or right (+1): the reorder that works by touch and keyboard. */
+  onMove: (delta: -1 | 1) => void;
+  canMoveLeft: boolean;
+  canMoveRight: boolean;
   onAddCard: (title: string) => void;
   onCardDragStart: (cardId: string, event: DragEvent) => void;
   onCardDragEnd: () => void;
@@ -141,6 +145,11 @@ export function ListColumn(props: ListColumnProps) {
     else setTitle(list.title);
   }
 
+  function startRename() {
+    setTitle(list.title);
+    setEditingTitle(true);
+  }
+
   function addCard() {
     if (!newTitle.trim()) return;
     props.onAddCard(newTitle);
@@ -152,15 +161,21 @@ export function ListColumn(props: ListColumnProps) {
       props.onRemove();
       return;
     }
+    const total = list.cards.length;
+    const archived = list.cards.filter((c) => c.archived).length;
+    const cardsText = total === 1 ? 'o cartão dela será excluído' : `os ${total} cartões dela serão excluídos`;
+    const archivedText = archived ? ` (${archived === 1 ? '1 arquivado' : `${archived} arquivados`} inclusive)` : '';
     modal.confirm({
       title: 'Excluir lista',
-      content: `A lista "${list.title}" e os ${list.cards.length} cartões dela serão excluídos.`,
+      content: `A lista "${list.title}" e ${cardsText}${archivedText}. Não é possível desfazer.`,
       okText: 'Excluir',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
       onOk: props.onRemove,
     });
   }
+
+  const visibleCount = list.cards.filter((c) => !c.archived).length;
 
   // posição do mouse em relação ao meio do cartão: antes ou depois dele
   const overCard = (index: number) => (event: DragEvent<HTMLDivElement>) => {
@@ -170,6 +185,7 @@ export function ListColumn(props: ListColumnProps) {
 
   return (
     <Column
+      data-list-id={list.id}
       aria-label={`Lista ${list.title}`}
       $dragging={props.dragging}
       $dropBefore={props.dropBefore}
@@ -186,14 +202,39 @@ export function ListColumn(props: ListColumnProps) {
     >
       <Header draggable={!editingTitle} onDragStart={props.onListDragStart} onDragEnd={props.onListDragEnd} data-list-area="1">
         {editingTitle ? (
-          <Input size="small" autoFocus value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} onPressEnter={saveTitle} />
+          <Input
+            size="small"
+            autoFocus
+            aria-label="Nome da lista"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={saveTitle}
+            onPressEnter={saveTitle}
+            onKeyDown={(e) => {
+              // Esc desiste da troca de nome
+              if (e.key !== 'Escape') return;
+              setTitle(list.title);
+              setEditingTitle(false);
+            }}
+          />
         ) : (
-          <TitleButton type="button" title="Clique para renomear" onClick={() => setEditingTitle(true)}>
+          <TitleButton type="button" title={`${list.title} (clique para renomear)`} aria-label={`Renomear a lista ${list.title}`} onClick={startRename}>
             {list.title}
           </TitleButton>
         )}
-        <Count>{list.cards.filter((c) => !c.archived).length}</Count>
-        <Dropdown trigger={['click']} menu={{ items: [{ key: 'delete', icon: <DeleteOutlined />, label: 'Excluir lista', danger: true, onClick: confirmRemove }] }}>
+        <Count aria-label={`${visibleCount} ${visibleCount === 1 ? 'cartão' : 'cartões'}`}>{visibleCount}</Count>
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            items: [
+              { key: 'left', icon: <ArrowLeftOutlined />, label: 'Mover para a esquerda', disabled: !props.canMoveLeft, onClick: () => props.onMove(-1) },
+              { key: 'right', icon: <ArrowRightOutlined />, label: 'Mover para a direita', disabled: !props.canMoveRight, onClick: () => props.onMove(1) },
+              { type: 'divider' },
+              { key: 'delete', icon: <DeleteOutlined />, label: 'Excluir lista', danger: true, onClick: confirmRemove },
+            ],
+          }}
+        >
           <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`Ações da lista ${list.title}`} />
         </Dropdown>
       </Header>
@@ -232,9 +273,12 @@ export function ListColumn(props: ListColumnProps) {
               autoSize={{ minRows: 2, maxRows: 6 }}
               maxLength={500}
               placeholder="Insira um título para este cartão..."
+              aria-label={`Título do novo cartão em ${list.title}`}
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               onPressEnter={(e) => {
+                // Shift+Enter quebra a linha; Enter adiciona (e nunca no meio de um acento sendo composto)
+                if (e.shiftKey || e.nativeEvent.isComposing) return;
                 e.preventDefault();
                 addCard();
               }}

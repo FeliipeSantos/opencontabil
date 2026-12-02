@@ -3,6 +3,7 @@ import { FileTextOutlined } from '@ant-design/icons';
 import { type ModuleSearch, SEARCH_MAX_RESULTS } from '@/core/layout/search';
 import { reformaApi } from '@/modules/reforma/api';
 import { formatDate } from '@/modules/reforma/format';
+import { CALENDAR_PATH } from '@/modules/reforma/paths';
 
 /** Router state that makes the module open a document's modal on arrival. */
 export interface OpenDocumentState {
@@ -12,9 +13,6 @@ export interface OpenDocumentState {
 export function isOpenDocumentState(state: unknown): state is OpenDocumentState {
   return typeof state === 'object' && state !== null && typeof (state as { openDocument?: unknown }).openDocument === 'string';
 }
-
-/** Address of the module, inside the Inteligência Contábil group of the navigation. */
-export const CALENDAR_PATH = '/inteligencia-contabil/calendario';
 
 /** The Documentos tab filtered by the term. */
 export function documentsPath(term: string): string {

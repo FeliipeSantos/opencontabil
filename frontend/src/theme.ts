@@ -60,10 +60,14 @@ interface Scheme {
     borderStrong: string;
     /** Background of floating panels (dropdowns, popovers, modals). */
     bgElevated: string;
+    /** Solid blue behind white text (primary button, avatar, selected day): ≥ 4.5:1 with onSolid. */
+    blueSolid: string;
+    /** Text and icons on a solid colored fill. */
+    onSolid: string;
   };
   tones: Record<Tone, ToneSet>;
   iconTones: Record<IconTone, { fg: string; bg: string }>;
-  shadows: { sm: string; md: string; lg: string };
+  shadows: { sm: string; md: string; lg: string; /** Blue glow under the page's main call to action. */ accent: string };
   /** Side menu and global header. */
   chrome: {
     siderBg: string;
@@ -94,26 +98,31 @@ const lightScheme: Scheme = {
     border: palette.gray200,
     borderStrong: palette.gray300,
     bgElevated: palette.white,
+    blueSolid: palette.blue600,
+    onSolid: palette.white,
   },
   tones: {
     danger: { fg: '#C2362B', bg: '#FDECEA', border: '#F4C7C2', solid: '#C2362B' },
     warning: { fg: '#A35F00', bg: '#FFF3DF', border: '#F5D9A8', solid: '#D98A0B' },
-    info: { fg: palette.blue600, bg: palette.blue50, border: palette.blue100, solid: palette.blue600 },
-    success: { fg: '#1E7F4F', bg: '#E6F4EC', border: '#BFE3CE', solid: '#1E7F4F' },
+    // texto azul pequeno nos selos: blue700 dá 5,7:1 no fundo azul claro (blue600 ficava em 4,3:1)
+    info: { fg: palette.blue700, bg: palette.blue50, border: palette.blue100, solid: palette.blue600 },
+    success: { fg: '#1B7548', bg: '#E6F4EC', border: '#BFE3CE', solid: '#1E7F4F' },
     neutral: { fg: palette.gray600, bg: palette.gray100, border: palette.gray200, solid: '#C3CDD9' },
   },
+  // fg também vira texto (legendas, selos de categoria): todos com 4,5:1 ou mais no próprio bg
   iconTones: {
-    blue: { fg: palette.blue600, bg: '#E7F0FE' },
-    green: { fg: '#16A34A', bg: '#E5F6EC' },
-    orange: { fg: '#EA8A0C', bg: '#FFF1DE' },
-    purple: { fg: '#7C4DDB', bg: '#EFE8FC' },
-    red: { fg: '#D64545', bg: '#FDECEC' },
+    blue: { fg: palette.blue700, bg: '#E7F0FE' },
+    green: { fg: '#157A3B', bg: '#E5F6EC' },
+    orange: { fg: '#A65308', bg: '#FFF1DE' },
+    purple: { fg: '#6D3FC8', bg: '#EFE8FC' },
+    red: { fg: '#C2362B', bg: '#FDECEC' },
     gray: { fg: palette.gray600, bg: palette.gray100 },
   },
   shadows: {
     sm: '0 1px 3px rgba(15, 30, 51, 0.05), 0 4px 12px -6px rgba(15, 30, 51, 0.08)',
     md: '0 4px 12px -2px rgba(15, 30, 51, 0.10), 0 2px 4px -2px rgba(15, 30, 51, 0.06)',
     lg: '0 12px 28px -8px rgba(15, 30, 51, 0.18), 0 4px 8px -4px rgba(15, 30, 51, 0.08)',
+    accent: '0 8px 18px -8px rgba(30, 107, 230, 0.6)',
   },
   chrome: {
     siderBg: palette.navy900,
@@ -140,10 +149,12 @@ const darkScheme: Scheme = {
     blueSelected: 'rgba(59, 130, 246, 0.16)',
     textDark: '#D8DFE8',
     textMuted: '#9AA6B8',
-    textSubtle: '#76839A',
+    textSubtle: '#808DA3',
     border: '#232E40',
     borderStrong: '#33415A',
     bgElevated: '#182233',
+    blueSolid: '#2563EB',
+    onSolid: '#FFFFFF',
   },
   tones: {
     danger: { fg: '#F2867B', bg: 'rgba(239, 83, 80, 0.14)', border: 'rgba(239, 83, 80, 0.34)', solid: '#E5534B' },
@@ -164,6 +175,7 @@ const darkScheme: Scheme = {
     sm: '0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px -6px rgba(0, 0, 0, 0.45)',
     md: '0 6px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.35)',
     lg: '0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 4px 8px -4px rgba(0, 0, 0, 0.4)',
+    accent: '0 8px 18px -8px rgba(37, 99, 235, 0.6)',
   },
   chrome: {
     siderBg: '#0A1019',
@@ -252,6 +264,20 @@ export const fontSize = { page: 24, section: 18, cardTitle: 15, body: 14, suppor
 
 export const FONT_FAMILY = "'Geist Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
+/**
+ * Motion: feedback 0.15s, routine state 0.2s, layout change 0.28s; arrivals decelerate (no bounce).
+ * Under `REDUCED_MOTION` nothing travels: color and opacity still change, position does not.
+ */
+export const motion = {
+  fast: '0.15s',
+  state: '0.2s',
+  layoutMs: 280,
+  easeOut: 'cubic-bezier(0.16, 1, 0.3, 1)',
+} as const;
+
+/** Media query of the system setting "reduce motion". */
+export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
 /** Height of the global header, the same on every route. */
 export const GLOBAL_HEADER_HEIGHT = 64;
 
@@ -324,8 +350,9 @@ function buildAntdTheme(scheme: Scheme, dark: boolean): ThemeConfig {
         collapsedIconSize: 17,
       },
       Button: {
-        // no escuro, o azul do botão é um tom mais fundo: texto branco a 5,2:1 (no azul de destaque ficava em 3,7:1)
-        ...(dark && { colorPrimary: '#2563EB', colorPrimaryHover: '#1D4ED8', colorPrimaryActive: '#1E40AF' }),
+        // o botão usa o azul sólido: texto branco ≥ 4,5:1 (no escuro o azul de destaque ficava em 3,7:1)
+        colorPrimary: c.blueSolid,
+        ...(dark && { colorPrimaryHover: '#1D4ED8', colorPrimaryActive: '#1E40AF' }),
         fontWeight: 500,
         primaryShadow: 'none',
         defaultShadow: 'none',

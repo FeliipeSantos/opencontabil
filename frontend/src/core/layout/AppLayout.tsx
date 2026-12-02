@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import { GlobalHeader } from '@/core/layout/GlobalHeader';
 import { LayoutContext } from '@/core/layout/layoutContext';
 import { ModuleGate } from '@/core/modules/ModuleGate';
-import { colors } from '@/theme';
+import { colors, palette } from '@/theme';
 
 /** Below this width the modules no longer fit in the top bar and move to the menu button. */
 const NARROW_QUERY = '(max-width: 1100px)';
@@ -31,7 +31,7 @@ const Shell = styled.div`
 
   /* papel branco: sem o fundo do app em volta das folhas */
   @media print {
-    background: #fff;
+    background: ${palette.white};
   }
 `;
 

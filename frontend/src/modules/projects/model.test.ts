@@ -12,11 +12,14 @@ import {
   parseReportDate,
   projectProgress,
   removeActivity,
+  renameActivity,
   renameSubActivity,
   setActivityCancelled,
   setActivityStatus,
   setSubActivityCancelled,
   setListItem,
+  shiftActivity,
+  shiftSubActivity,
   toggleSubActivity,
 } from '@/modules/projects/model';
 import type { Project } from '@/modules/projects/types';
@@ -124,6 +127,30 @@ describe('cancel', () => {
     expect(project.percentActual).toBe(100);
     project = setActivityCancelled(project, 2, false);
     expect(projectProgress(project)).toBe(50);
+  });
+});
+
+describe('shiftActivity / shiftSubActivity', () => {
+  it('moves one step and keeps the selection on the same activity', () => {
+    let project = addActivity(addActivity(sample()).project).project;
+    project = renameActivity(renameActivity(project, 2, 'B'), 3, 'C');
+    const moved = shiftActivity(project, 3, -1, 3);
+    expect(moved.project.activities.map((a) => a.name)).toEqual([project.activities[0].name, 'C', 'B']);
+    expect(moved.project.activities.map((a) => a.id)).toEqual([1, 2, 3]);
+    expect(moved.selectedId).toBe(2);
+    // nas pontas não muda nada
+    expect(shiftActivity(moved.project, 1, -1, null).project.activities).toEqual(moved.project.activities);
+    expect(shiftActivity(moved.project, 3, 1, null).project.activities).toEqual(moved.project.activities);
+  });
+
+  it('moves a sub-activity up and down', () => {
+    let project = addSubActivity(sample(), 1, 'Terceira');
+    const names = (p: Project) => p.activities[0].subActivities.map((s) => s.name);
+    project = shiftSubActivity(project, 1, 2, -1);
+    expect(names(project)).toEqual(['Definição do escopo inicial', 'Terceira', 'Segunda']);
+    project = shiftSubActivity(project, 1, 0, 1);
+    expect(names(project)).toEqual(['Terceira', 'Definição do escopo inicial', 'Segunda']);
+    expect(names(shiftSubActivity(project, 1, 2, 1))).toEqual(names(project));
   });
 });
 

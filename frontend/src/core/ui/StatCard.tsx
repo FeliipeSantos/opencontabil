@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 
 import { IconCircle } from '@/core/ui/primitives';
-import { colors, fontSize, type IconTone, radius, shadows, type Tone, tones } from '@/theme';
+import { colors, fontSize, type IconTone, radius, REDUCED_MOTION, shadows, type Tone, tones } from '@/theme';
 
 const Box = styled.div<{ $clickable: boolean }>`
   background: ${colors.bgCard};
@@ -34,6 +34,12 @@ const Box = styled.div<{ $clickable: boolean }>`
         border-color: ${colors.borderStrong};
         box-shadow: ${shadows.md};
         transform: translateY(-1px);
+      }
+
+      @media ${REDUCED_MOTION} {
+        &:hover {
+          transform: none;
+        }
       }
 
       &:focus-visible {

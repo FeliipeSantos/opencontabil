@@ -15,7 +15,7 @@ import { UpcomingDeadlines } from '@/modules/projects/components/UpcomingDeadlin
 import { newProject } from '@/modules/projects/model';
 import { type ProjectSort, type ProjectStatus, projectDeadline, projectStatus, sortProjects, upcomingDeadlines } from '@/modules/projects/portfolio';
 import type { Project } from '@/modules/projects/types';
-import { colors } from '@/theme';
+import { colors, shadows } from '@/theme';
 
 type StatusFilter = 'all' | ProjectStatus;
 
@@ -39,7 +39,7 @@ const NewButton = styled(Button)`
   &&& {
     height: 44px;
     padding-inline: 22px;
-    box-shadow: 0 8px 18px -8px rgba(30, 107, 230, 0.6);
+    box-shadow: ${shadows.accent};
   }
 `;
 

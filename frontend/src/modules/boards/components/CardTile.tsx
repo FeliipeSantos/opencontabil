@@ -260,7 +260,12 @@ export function CardTile({ card, labels, today, dragging, onOpen, onToggleComple
       $completed={card.completed}
       aria-label={`Cartão ${card.title}`}
       onClick={onOpen}
-      onKeyDown={(e) => e.target === e.currentTarget && e.key === 'Enter' && onOpen()}
+      onKeyDown={(e) => {
+        // como um botão: Enter ou Espaço abrem o cartão
+        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        onOpen();
+      }}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragOver={onDragOver}

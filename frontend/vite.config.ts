@@ -26,9 +26,21 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    // o arquivo principal (React + núcleo do Ant Design) tem ~820 kB, ~270 kB comprimido;
+    // o arquivo principal (núcleo do Ant Design + casca do app) tem ~710 kB, ~230 kB comprimido;
     // o restante de cada módulo só é baixado quando a tela é aberta
     chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // React e o roteador num arquivo à parte: quase nunca mudam, então continuam no cache
+        // do navegador quando uma atualização do app troca só o código das telas.
+        // (O Ant Design fica onde está: separá-lo traria para a primeira carga partes que só
+        // as telas usam, como a tabela.)
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run[\\/]router)[\\/]/.test(id)) return 'react';
+          return undefined;
+        },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

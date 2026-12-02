@@ -1,7 +1,7 @@
 import { createGlobalStyle } from 'styled-components';
 
 import { THEME_ATTRIBUTE } from '@/core/theme/themeMode';
-import { colors, FONT_FAMILY, LIGHT_SURFACE_CLASS, SCHEME_CSS } from '@/theme';
+import { colors, FONT_FAMILY, LIGHT_SURFACE_CLASS, palette, REDUCED_MOTION, SCHEME_CSS } from '@/theme';
 
 export const GlobalStyle = createGlobalStyle`
   /* aparência escolhida no menu do perfil (as cores das telas são estas variáveis, veja src/theme.ts):
@@ -54,6 +54,16 @@ export const GlobalStyle = createGlobalStyle`
     font-variant-numeric: tabular-nums;
   }
 
+  /* "reduzir movimento" do sistema: nada desliza nem cresce; cor e opacidade continuam mudando */
+  @media ${REDUCED_MOTION} {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-property: color, background-color, border-color, outline-color, box-shadow, opacity !important;
+    }
+  }
+
   /* Impressão: só o relatório, em papel branco; menu e barras de controle ficam de fora */
   @media print {
     :root {
@@ -62,7 +72,7 @@ export const GlobalStyle = createGlobalStyle`
     }
 
     body {
-      background-color: #fff !important;
+      background-color: ${palette.white} !important;
     }
 
     [data-print-hide] {

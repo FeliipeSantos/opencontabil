@@ -12,7 +12,7 @@ import { ClientFormModal } from '@/modules/clients/components/ClientFormModal';
 import { ClientsTable } from '@/modules/clients/components/ClientsTable';
 import { formatMoney, matchesClient, REGIMES } from '@/modules/clients/format';
 import type { Client, ClientInput, ClientStatus, Regime } from '@/modules/clients/types';
-import { colors } from '@/theme';
+import { colors, shadows } from '@/theme';
 
 type StatusFilter = 'all' | ClientStatus;
 
@@ -35,7 +35,7 @@ const NewButton = styled(Button)`
   &&& {
     height: 44px;
     padding-inline: 22px;
-    box-shadow: 0 8px 18px -8px rgba(30, 107, 230, 0.6);
+    box-shadow: ${shadows.accent};
   }
 `;
 

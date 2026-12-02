@@ -5,7 +5,7 @@
  */
 import styled, { css } from 'styled-components';
 
-import { colors, fontSize, radius, shadows } from '@/theme';
+import { colors, fontSize, palette, radius, shadows } from '@/theme';
 
 /**
  * Cancelled activity or sub-activity: text struck through and darker; the actions (last
@@ -55,7 +55,7 @@ export const Paper = styled.div`
     min-height: ${PRINT_PAGE_HEIGHT}px;
     margin: 0 auto;
     padding: 20px 24px;
-    background-color: #fff;
+    background-color: ${palette.white};
     break-after: avoid;
   }
 `;
@@ -271,27 +271,13 @@ export const StatusCell = styled.td`
   text-align: center;
 `;
 
+/** Cell of the reorder handle (ReorderHandle) in the activities table. */
 export const DragCell = styled.td`
-  width: 26px;
+  width: 36px;
   text-align: center;
-  cursor: grab;
-  color: ${colors.textMuted};
-  user-select: none;
 
-  &:active {
-    cursor: grabbing;
-  }
-`;
-
-/** Handle to drag a sub-activity (edit mode), like the one of the activities. */
-export const DragHandle = styled.span`
-  flex-shrink: 0;
-  cursor: grab;
-  color: ${colors.textMuted};
-  user-select: none;
-
-  &:active {
-    cursor: grabbing;
+  &&& {
+    padding-inline: 2px;
   }
 `;
 
@@ -403,7 +389,7 @@ export const CountBadge = styled.span<{ $color: string }>`
   padding: 1px 8px;
   border-radius: ${radius.pill}px;
   background-color: ${({ $color }) => $color};
-  color: #fff;
+  color: ${colors.onSolid};
   font-size: 12px;
   font-weight: 600;
   text-align: center;

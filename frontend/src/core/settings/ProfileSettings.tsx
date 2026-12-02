@@ -207,8 +207,8 @@ const InitialsOption = styled.span`
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: ${colors.blue};
-  color: #fff;
+  background: ${colors.blueSolid};
+  color: ${colors.onSolid};
   font-size: 15px;
   font-weight: 500;
   text-transform: uppercase;

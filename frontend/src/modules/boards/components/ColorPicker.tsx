@@ -19,7 +19,7 @@ const Swatch = styled.button<{ $color: BoardColor; $selected: boolean }>`
   border-radius: 6px;
   border: 2px solid ${({ $selected }) => ($selected ? colors.textDark : 'transparent')};
   background: ${({ $color }) => iconTones[$color].fg};
-  color: #fff;
+  color: ${colors.onSolid};
   font-size: 12px;
   cursor: pointer;
 

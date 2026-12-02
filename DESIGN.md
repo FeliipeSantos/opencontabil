@@ -17,7 +17,7 @@ colors:
   title-ink: "#EEF2F8"
   text-body: "#D8DFE8"
   text-muted: "#9AA6B8"
-  text-subtle: "#76839A"
+  text-subtle: "#808DA3"
   tone-info: "#7EB0FA"
   tone-success: "#5CC98F"
   tone-warning: "#F2B65A"
@@ -218,9 +218,14 @@ Híbrido: a profundidade vem primeiro das camadas tonais (app → card → eleva
 - **sm**: cards e indicadores em repouso.
 - **md**: hover de card clicável, dropdowns e popovers.
 - **lg**: modais e gavetas.
+- **accent**: brilho azul só sob a ação principal da página (botão "Novo …").
+
+Texto branco sobre cor cheia usa `onSolid`, e o azul cheio por trás dele é `blueSolid` (o mesmo `button-blue`): nunca o azul de destaque, que fica abaixo de 4,5:1.
 
 ### Named Rules
 **The Lift On Intent Rule.** Card clicável sobe 1px e passa de `sm` para `md` no hover, com borda forte. Card que não é clicável não reage ao mouse.
+
+**The Still On Request Rule.** Movimento explica, não enfeita: retorno 0,15 s, mudança de estado 0,2 s, mudança de lugar 0,28 s com desaceleração `cubic-bezier(0.16, 1, 0.3, 1)` (tokens `motion` em `theme.ts`). Quando o sistema pede "reduzir movimento" (`REDUCED_MOTION`), nada desliza nem cresce: cor, borda, sombra e opacidade continuam mudando, e os menus e janelas do Ant Design aparecem sem zoom. Lista movida pelo menu desliza até o lugar novo; com movimento reduzido, só pisca no lugar.
 
 ## Shapes
 

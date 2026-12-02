@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 import type { ProfileAvatar } from '@/core/auth/profile';
 import { initials, usePresetUri } from '@/core/ui/avatar';
-import { palette } from '@/theme';
+import { colors } from '@/theme';
 
 const Circle = styled.span<{ $size: number }>`
   width: ${({ $size }) => $size}px;
@@ -12,8 +12,8 @@ const Circle = styled.span<{ $size: number }>`
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: ${palette.blue600};
-  color: #fff;
+  background: ${colors.blueSolid};
+  color: ${colors.onSolid};
   font-size: ${({ $size }) => Math.round($size * 0.38)}px;
   font-weight: 500;
   text-transform: uppercase;

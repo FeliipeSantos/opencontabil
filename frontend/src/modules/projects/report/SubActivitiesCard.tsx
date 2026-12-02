@@ -1,13 +1,13 @@
-import { DeleteOutlined, HolderOutlined, PlusOutlined, StopOutlined, UndoOutlined } from '@ant-design/icons';
+import { DeleteOutlined, PlusOutlined, StopOutlined, UndoOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Flex, Input } from 'antd';
 import { useState } from 'react';
 
 import { useCharLimit } from '@/core/hooks/useCharLimit';
-import { addSubActivity, moveSubActivity, removeSubActivity, renameSubActivity, setSubActivityCancelled } from '@/modules/projects/model';
+import { addSubActivity, moveSubActivity, removeSubActivity, renameSubActivity, setSubActivityCancelled, shiftSubActivity } from '@/modules/projects/model';
 import { EditableText } from '@/modules/projects/report/EditableText';
+import { ReorderHandle } from '@/modules/projects/report/ReorderHandle';
 import {
   CountBadge,
-  DragHandle,
   EmptyBox,
   MiddleCard,
   MiddleTitle,
@@ -103,10 +103,11 @@ export function SubActivitiesCard({ project, activity, editing, onChange, onTogg
             >
               <Flex gap={8} align="center" flex={1}>
                 {editing && (
-                  <DragHandle
-                    draggable
-                    title="Arraste para reordenar"
-                    aria-hidden
+                  <ReorderHandle
+                    label={`a subatividade ${sub.name}`}
+                    canMoveUp={index > 0}
+                    canMoveDown={index < activity.subActivities.length - 1}
+                    onShift={(delta) => onChange(shiftSubActivity(project, activity.id, index, delta))}
                     onDragStart={(e) => {
                       e.dataTransfer.effectAllowed = 'move';
                       e.dataTransfer.setData('text/plain', String(index));
@@ -116,9 +117,7 @@ export function SubActivitiesCard({ project, activity, editing, onChange, onTogg
                       setDragging(null);
                       setOver(null);
                     }}
-                  >
-                    <HolderOutlined />
-                  </DragHandle>
+                  />
                 )}
                 <Checkbox
                   checked={sub.completed}

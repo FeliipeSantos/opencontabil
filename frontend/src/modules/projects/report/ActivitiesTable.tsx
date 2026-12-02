@@ -1,9 +1,20 @@
-import { DeleteOutlined, HolderOutlined, PlusOutlined, StopOutlined, UndoOutlined } from '@ant-design/icons';
+import { DeleteOutlined, PlusOutlined, StopOutlined, UndoOutlined } from '@ant-design/icons';
 import { App, Button, Select } from 'antd';
 import { useState } from 'react';
 
-import { addActivity, moveActivity, projectProgress, removeActivity, renameActivity, setActivityCancelled, setActivityStatus, statusTone } from '@/modules/projects/model';
+import {
+  addActivity,
+  moveActivity,
+  projectProgress,
+  removeActivity,
+  renameActivity,
+  setActivityCancelled,
+  setActivityStatus,
+  shiftActivity,
+  statusTone,
+} from '@/modules/projects/model';
 import { EditableText } from '@/modules/projects/report/EditableText';
+import { ReorderHandle } from '@/modules/projects/report/ReorderHandle';
 import {
   ActionsCell,
   ActivityRow,
@@ -31,7 +42,7 @@ interface ActivitiesTableProps {
 
 const STATUS_OPTIONS = ACTIVITY_STATUSES.map((status) => ({ value: status, label: status }));
 
-/** "Avanço por atividade": status of each phase; in edit mode it also renames, reorders (drag) and removes. */
+/** "Avanço por atividade": status of each phase; in edit mode it also renames, reorders (drag, or the handle's move menu) and removes. */
 export function ActivitiesTable({ project, editing, selectedId, onSelect, onChange }: ActivitiesTableProps) {
   const { modal } = App.useApp();
   const [draggingId, setDraggingId] = useState<number | null>(null);
@@ -85,7 +96,7 @@ export function ActivitiesTable({ project, editing, selectedId, onSelect, onChan
           </tr>
         </thead>
         <tbody>
-          {project.activities.map((activity) => (
+          {project.activities.map((activity, index) => (
             <ActivityRow
               key={activity.id}
               $selected={activity.id === selectedId}
@@ -105,20 +116,26 @@ export function ActivitiesTable({ project, editing, selectedId, onSelect, onChan
               }}
             >
               {editing && (
-                <DragCell
-                  draggable
-                  title="Arraste para reordenar"
-                  onDragStart={(e) => {
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', String(activity.id));
-                    setDraggingId(activity.id);
-                  }}
-                  onDragEnd={() => {
-                    setDraggingId(null);
-                    setOverId(null);
-                  }}
-                >
-                  <HolderOutlined />
+                <DragCell>
+                  <ReorderHandle
+                    label={`a atividade ${activity.name}`}
+                    canMoveUp={index > 0}
+                    canMoveDown={index < project.activities.length - 1}
+                    onShift={(delta) => {
+                      const moved = shiftActivity(project, activity.id, delta, selectedId);
+                      onChange(moved.project);
+                      onSelect(moved.selectedId);
+                    }}
+                    onDragStart={(e) => {
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', String(activity.id));
+                      setDraggingId(activity.id);
+                    }}
+                    onDragEnd={() => {
+                      setDraggingId(null);
+                      setOverId(null);
+                    }}
+                  />
                 </DragCell>
               )}
               <IdCell>#{activity.id}</IdCell>

@@ -46,8 +46,8 @@ const TitleIcon = styled.span`
   width: 44px;
   height: 44px;
   border-radius: ${radius.card}px;
-  background: ${colors.blue};
-  color: #fff;
+  background: ${colors.blueSolid};
+  color: ${colors.onSolid};
   font-size: 20px;
   box-shadow: 0 6px 14px -6px ${colors.blue};
 `;
@@ -247,8 +247,8 @@ const DayNumber = styled.div<{ $selected: boolean }>`
     border-radius: ${radius.field}px;
     font-size: 15px;
     font-weight: 500;
-    color: ${({ $selected }) => ($selected ? '#fff' : colors.textDark)};
-    background: ${({ $selected }) => ($selected ? colors.blue : 'transparent')};
+    color: ${({ $selected }) => ($selected ? colors.onSolid : colors.textDark)};
+    background: ${({ $selected }) => ($selected ? colors.blueSolid : 'transparent')};
   }
 `;
 
@@ -297,7 +297,7 @@ const More = styled.li`
     background: ${colors.blueSelected};
     font-size: 11px;
     font-weight: 500;
-    color: ${colors.blue};
+    color: ${tones.info.fg};
   }
 `;
 

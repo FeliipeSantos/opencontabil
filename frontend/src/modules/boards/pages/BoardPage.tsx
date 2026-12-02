@@ -1,6 +1,6 @@
 import { BgColorsOutlined, CheckOutlined, CloseOutlined, DeleteOutlined, InboxOutlined, LoadingOutlined, MoreOutlined, PlusOutlined, SearchOutlined, TagsOutlined, WarningOutlined } from '@ant-design/icons';
 import { App, Button, Dropdown, Flex, Input, Popover, Result, Typography } from 'antd';
-import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 
@@ -30,7 +30,7 @@ import {
 } from '@/modules/boards/model';
 import { BOARDS_PATH } from '@/modules/boards/paths';
 import type { Board } from '@/modules/boards/types';
-import { colors, GLOBAL_HEADER_HEIGHT, radius } from '@/theme';
+import { colors, GLOBAL_HEADER_HEIGHT, motion, radius, REDUCED_MOTION } from '@/theme';
 
 // espera depois da última mudança antes de salvar (várias mudanças seguidas viram um salvamento)
 const SAVE_DELAY_MS = 600;
@@ -44,8 +44,9 @@ const BoardName = styled(Typography.Text)`
   }
 `;
 
+// encolhe em telas estreitas em vez de empurrar as outras ações
 const SearchBox = styled(Input)`
-  width: 240px;
+  width: min(240px, 100%);
 `;
 
 const SaveStatus = styled.span`
@@ -98,6 +99,21 @@ const Composer = styled.div`
   flex-direction: column;
   gap: 6px;
   padding: 4px;
+`;
+
+// busca sem resultado: aviso acima das listas
+const NoResults = styled.p`
+  margin: 0;
+  font-size: 13px;
+  color: ${colors.textMuted};
+`;
+
+const RetryButton = styled(Button)`
+  &&& {
+    height: auto;
+    padding: 0;
+    font-size: inherit;
+  }
 `;
 
 type SaveState = 'saved' | 'pending' | 'saving' | 'error';
@@ -171,6 +187,33 @@ export function BoardPage() {
     return queue.current;
   }, [message]);
 
+  // "Mover para a esquerda/direita": as duas listas que trocaram de lugar deslizam até o lugar novo
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const flipFrom = useRef<Map<string, number> | null>(null);
+
+  function listPositions(): Map<string, number> {
+    const positions = new Map<string, number>();
+    canvasRef.current?.querySelectorAll<HTMLElement>('[data-list-id]').forEach((el) => positions.set(el.dataset.listId ?? '', el.getBoundingClientRect().left));
+    return positions;
+  }
+
+  useLayoutEffect(() => {
+    const before = flipFrom.current;
+    if (!before) return;
+    flipFrom.current = null;
+    const reduced = window.matchMedia?.(REDUCED_MOTION).matches;
+    canvasRef.current?.querySelectorAll<HTMLElement>('[data-list-id]').forEach((el) => {
+      const from = before.get(el.dataset.listId ?? '');
+      const dx = from === undefined ? 0 : from - el.getBoundingClientRect().left;
+      if (!dx || typeof el.animate !== 'function') return;
+      el.animate(
+        // sem deslize, com "reduzir movimento": só um piscar no lugar novo
+        reduced ? [{ opacity: 0.35 }, { opacity: 1 }] : [{ transform: `translateX(${dx}px)` }, { transform: 'none' }],
+        { duration: motion.layoutMs, easing: motion.easeOut },
+      );
+    });
+  });
+
   // ao sair da tela, o que falta salvar vai na hora; fechar a aba com algo pendente pede confirmação
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
@@ -221,6 +264,8 @@ export function BoardPage() {
 
   const current = board;
   const searching = search.trim().length > 0;
+  const noResults =
+    searching && !current.lists.some((list) => list.cards.some((card) => !card.archived && matchesSearch(card, current.labels, search)));
   const shownCards = (listId: string) => {
     const list = current.lists.find((l) => l.id === listId)!;
     // arquivados ficam fora das listas (estão em Itens arquivados)
@@ -292,6 +337,11 @@ export function BoardPage() {
         <Flex gap={8} align="center" wrap>
           <SaveStatus role="status">
             {status.icon} {status.text}
+            {saveState === 'error' && (
+              <RetryButton type="link" onClick={() => void flush()}>
+                Tentar de novo
+              </RetryButton>
+            )}
           </SaveStatus>
           <SearchBox allowClear prefix={<SearchOutlined />} placeholder="Buscar cartões" aria-label="Buscar cartões" value={search} onChange={(e) => setSearch(e.target.value)} />
           <Button icon={<TagsOutlined />} onClick={() => setLabelsOpen(true)}>
@@ -312,7 +362,8 @@ export function BoardPage() {
         </Flex>
       }
     >
-      <Canvas onDragEnd={endDrag}>
+      {noResults && <NoResults role="status">Nenhum cartão encontrado para “{search.trim()}”.</NoResults>}
+      <Canvas ref={canvasRef} onDragEnd={endDrag}>
         {current.lists.map((list, index) => (
           <ListColumn
             key={list.id}
@@ -333,6 +384,12 @@ export function BoardPage() {
             }}
             onRename={(title) => change(renameList(current, list.id, title))}
             onRemove={() => change(removeList(current, list.id))}
+            onMove={(delta) => {
+              flipFrom.current = listPositions();
+              change(moveList(current, list.id, index + delta));
+            }}
+            canMoveLeft={index > 0}
+            canMoveRight={index < current.lists.length - 1}
             onAddCard={(title) => change(addCard(current, list.id, title, me))}
             onCardDragStart={(cardId, event) => {
               event.stopPropagation();
@@ -393,6 +450,7 @@ export function BoardPage() {
                 size="small"
                 maxLength={200}
                 placeholder="Insira o título da lista..."
+                aria-label="Título da nova lista"
                 value={newListTitle}
                 onChange={(e) => setNewListTitle(e.target.value)}
                 onPressEnter={addNewList}
