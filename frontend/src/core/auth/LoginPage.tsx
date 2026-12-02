@@ -119,7 +119,8 @@ const SubmitButton = styled(Button)`
     margin-top: 6px;
     height: 46px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: linear-gradient(180deg, #4c8df6 0%, ${palette.blue600} 100%);
+    /* degradê que mantém o texto branco legível (≥ 4,5:1) de cima a baixo */
+    background: linear-gradient(180deg, #2b6cef 0%, ${palette.blue700} 100%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.2),
       0 10px 24px -10px rgba(30, 107, 230, 0.7);
@@ -127,7 +128,7 @@ const SubmitButton = styled(Button)`
   }
 
   &&&:not(:disabled):hover {
-    background: linear-gradient(180deg, #5b98f8 0%, #2a76ec 100%);
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
   }
 `;
 

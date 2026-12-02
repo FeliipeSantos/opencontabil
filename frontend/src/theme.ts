@@ -24,7 +24,8 @@ export const palette = {
   blue50: '#E8F0FD',
   gray900: '#0F1E33',
   gray600: '#4A5B70',
-  gray500: '#7A8899',
+  // texto sutil no papel: 4,8:1 no fundo claro (o anterior, #7A8899, ficava em 3,3:1)
+  gray500: '#5F6E82',
   gray300: '#CBD5E1',
   gray200: '#E3E8EF',
   gray100: '#EEF1F5',
@@ -323,6 +324,8 @@ function buildAntdTheme(scheme: Scheme, dark: boolean): ThemeConfig {
         collapsedIconSize: 17,
       },
       Button: {
+        // no escuro, o azul do botão é um tom mais fundo: texto branco a 5,2:1 (no azul de destaque ficava em 3,7:1)
+        ...(dark && { colorPrimary: '#2563EB', colorPrimaryHover: '#1D4ED8', colorPrimaryActive: '#1E40AF' }),
         fontWeight: 500,
         primaryShadow: 'none',
         defaultShadow: 'none',

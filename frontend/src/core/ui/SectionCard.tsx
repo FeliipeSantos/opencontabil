@@ -15,12 +15,24 @@ const StyledCard = styled(Card)`
     padding-block: 10px;
   }
 
+  /* no celular o título encolhe e quebra de linha em vez de empurrar a página para o lado */
   .ant-card-head-title {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
   }
 
   .ant-card-extra {
     margin-inline-start: auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* filtros em abas (Todos / Em andamento / ...) rolam dentro do card quando não cabem */
+  .ant-card-extra .ant-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 `;
 

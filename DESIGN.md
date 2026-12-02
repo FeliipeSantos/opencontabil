@@ -4,6 +4,8 @@ description: Painel de controle do escritório contábil — escuro azul-marinho
 colors:
   institutional-blue: "#3B82F6"
   institutional-blue-hover: "#60A0FA"
+  button-blue: "#2563EB"
+  button-blue-hover: "#1D4ED8"
   blue-selected: "rgba(59, 130, 246, 0.16)"
   night-app: "#0B111B"
   night-card: "#121A27"
@@ -27,6 +29,7 @@ colors:
   paper-blue: "#1E6BE6"
   paper-navy: "#0B2A4A"
   paper-text: "#0F1E33"
+  paper-text-subtle: "#5F6E82"
   brand-bar-light: "#63B9FF"
   brand-bar-mid: "#2E96FF"
   brand-bar-deep: "#1F6BEA"
@@ -81,12 +84,12 @@ spacing:
   "10": "40px"
 components:
   button-primary:
-    backgroundColor: "{colors.institutional-blue}"
+    backgroundColor: "{colors.button-blue}"
     textColor: "#FFFFFF"
     rounded: "{rounded.field}"
     height: "34px"
   button-primary-hover:
-    backgroundColor: "{colors.institutional-blue-hover}"
+    backgroundColor: "{colors.button-blue-hover}"
   button-default:
     backgroundColor: "{colors.night-subtle}"
     textColor: "{colors.text-body}"
@@ -228,9 +231,9 @@ Cantos suaves e consistentes, sem formas orgânicas: 6px em badges, 8px em campo
 ### Buttons
 Firmes e diretos: ação visível, sem sombra.
 - **Shape:** canto de campo (8px), altura 34px (26 pequeno, 40 grande), peso 500.
-- **Primary:** fundo azul institucional, texto branco; uma ação primária por cabeçalho de página.
+- **Primary:** texto branco sobre `button-blue` no escuro (um tom mais fundo que o azul de destaque, para 5,2:1) e `paper-blue` no claro; uma ação primária por cabeçalho de página.
 - **Default:** fundo `night-subtle` com borda forte `night-border-strong`.
-- **Hover / Focus:** azul mais claro no primário; foco com anel azul de 2px e afastamento de 2px.
+- **Hover / Focus:** o primário escurece (`button-blue-hover`), mantendo o texto legível; foco com anel azul de 2px e afastamento de 2px.
 - **Danger:** só para excluir, sempre com confirmação.
 
 ### Chips

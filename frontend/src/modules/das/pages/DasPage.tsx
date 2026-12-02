@@ -46,8 +46,9 @@ const StatsRow = styled.div`
 
 const CardTitle = styled.span`
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   font-size: 16px;
   font-weight: 600;
   color: ${colors.navy};
