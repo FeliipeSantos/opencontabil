@@ -123,13 +123,13 @@ Clientes, Recebimentos e Geração de DAS (tudo em `/api/clients`) podem pedir u
 | Rota | Resposta |
 |---|---|
 | `GET /api/profile/pin` | `{ enabled, unlocked }`. Sem PIN, `unlocked` é sempre `true` |
-| `POST /api/profile/pin` `{ currentPassword, pin }` | Define ou troca o PIN e devolve o status. Fecha a Gestão Contábil nas outras sessões e deixa aberta a que fez a troca. `400 O PIN precisa ter de 4 a 8 números.` |
+| `POST /api/profile/pin` `{ currentPassword, pin }` | Define ou troca o PIN e devolve o status. Bloqueia a Gestão Contábil em todas as sessões, inclusive a que fez a troca. `400 O PIN precisa ter de 4 a 8 números.` |
 | `POST /api/profile/pin/remove` `{ currentPassword }` | Remove o PIN (também serve para quem esqueceu o PIN) |
 | `POST /api/profile/pin/unlock` `{ pin }` | Abre a Gestão Contábil nesta sessão. `400 PIN incorreto.`; `429` depois de 5 erros em 15 minutos (o mesmo limite do login, por IP) |
-| `POST /api/profile/pin/lock` | Fecha a Gestão Contábil nesta sessão |
+| `POST /api/profile/pin/lock` | Fecha a Gestão Contábil nesta sessão. A tela chama ao abrir o sistema, ao sair da Gestão Contábil e ao fechar a página |
 
 - **Bloqueada:** com PIN e sem abrir, toda rota em `/api/clients` responde `423 { "error": "A Gestão Contábil está bloqueada. Digite o PIN para abrir.", "pinRequired": true }` e a tela pede o PIN.
-- **Quanto tempo fica aberta:** só na sessão de login que digitou o PIN. Fecha depois de 30 minutos sem chamar `/api/clients`, ao sair e quando o PIN é trocado ou removido.
+- **Sempre bloqueada:** o PIN é pedido a cada entrada na Gestão Contábil. Fica aberta só enquanto a pessoa navega entre Clientes, Recebimentos e Geração de DAS na mesma sessão de login. Bloqueia de novo ao ir para outro módulo, ao recarregar ou fechar a página, ao sair do sistema, quando o PIN é trocado e depois de 30 minutos sem chamar `/api/clients`.
 - **No banco:** `core_users.pin_hash` (scrypt, como a senha) e `core_sessions.pin_unlocked_at`.
 
 ## 5. Portal de Projetos: `/api/projects`

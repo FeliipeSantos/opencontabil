@@ -240,8 +240,8 @@ def set_pin():
     if not pin.valid_pin(new_pin):
         return json_error(400, pin.PIN_FORMAT_MESSAGE)
     db.session.get(User, g.user).pin_hash = hash_password(new_pin)
+    # a Gestão Contábil fica sempre bloqueada: o PIN novo é pedido na próxima entrada, inclusive aqui
     pin.lock_all(g.user)
-    pin.unlock(pin.current_session())
     db.session.commit()
     return json_response(pin.status(g.user))
 

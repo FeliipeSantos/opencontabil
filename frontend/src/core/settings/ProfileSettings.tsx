@@ -556,7 +556,7 @@ function PinModal({ action, enabled, onClose, onSaved }: { action: PinAction | n
       <Note $spaced>
         {removing
           ? 'Sem o PIN, Clientes, Recebimentos e Geração de DAS abrem direto para quem estiver conectado.'
-          : 'O PIN é pedido para abrir Clientes, Recebimentos e Geração de DAS. Use de 4 a 8 números. Você continua com acesso aqui; nas outras sessões o PIN é pedido de novo.'}
+          : 'O PIN é pedido para abrir Clientes, Recebimentos e Geração de DAS. Use de 4 a 8 números. Ele é pedido sempre que você entra na Gestão Contábil.'}
       </Note>
       <Form<PinValues> form={form} layout="vertical" requiredMark={false} onFinish={submit} preserve={false}>
         <Form.Item label="Senha atual" name="currentPassword" rules={[{ required: true, message: 'Informe a senha atual' }]}>
@@ -601,7 +601,6 @@ export function ProfileSettings() {
   const [editing, setEditing] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [pinAction, setPinAction] = useState<PinAction | null>(null);
-  const { status: pinStatus, lock } = usePin();
 
   if (loaded.error) return <ErrorState message={loaded.error} onRetry={loaded.reload} />;
   const profile = loaded.data;
@@ -687,7 +686,7 @@ export function ProfileSettings() {
                 <dt>PIN</dt>
                 <dd>
                   {profile.pinEnabled
-                    ? 'Pedido uma vez em cada acesso. Fecha sozinho após 30 minutos sem usar a Gestão Contábil.'
+                    ? 'Pedido sempre que você entra na Gestão Contábil. Ao sair dela, ela bloqueia de novo.'
                     : 'Desligado: a Gestão Contábil abre direto. Defina um PIN para pedir antes de abrir.'}
                 </dd>
               </div>
@@ -703,19 +702,6 @@ export function ProfileSettings() {
                 )}
               </FactValue>
             </Fact>
-            {profile.pinEnabled && pinStatus?.unlocked && (
-              <Fact>
-                <div>
-                  <dt>Aberta neste acesso</dt>
-                  <dd>Bloqueie ao sair de perto do computador; o PIN é pedido de novo.</dd>
-                </div>
-                <FactValue>
-                  <LinkButton type="link" size="small" icon={<LockOutlined />} onClick={() => void lock().catch(() => undefined)}>
-                    Bloquear agora
-                  </LinkButton>
-                </FactValue>
-              </Fact>
-            )}
           </Facts>
         </Row>
       </Panel>

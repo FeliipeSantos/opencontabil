@@ -1,8 +1,10 @@
 """PIN of the Gestão Contábil (Clientes, Recebimentos, Geração de DAS).
 
 The PIN is set in Ajustes > Perfil (it asks for the account password) and stored like a
-password (scrypt). Typing it opens the Gestão Contábil for the current login session only;
-it closes again after PIN_IDLE_MS without using it, on logout and when the PIN changes.
+password (scrypt). The Gestão Contábil starts locked; typing the PIN opens it for the current
+login session only. The screen locks it again when the user leaves the Gestão Contábil, reloads
+or closes the page; the server also closes it after PIN_IDLE_MS without use, on logout and when
+the PIN changes.
 While closed, every call under /api/clients answers 423.
 """
 

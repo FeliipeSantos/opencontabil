@@ -137,9 +137,15 @@ function UnlockScreen() {
 /** Screens of the Gestão Contábil open only after the PIN is typed in this session; the others pass through. */
 export function PinGate({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const { status, error, reload, setStatus } = usePin();
+  const { status, error, reload, setStatus, lock } = usePin();
   const protectedRoute = moduleOfPath(MODULES, location.pathname)?.group === PIN_PROTECTED_GROUP;
-  const open = protectedRoute && !!status?.enabled && status.unlocked;
+  const unlocked = !!status?.enabled && status.unlocked;
+  const open = protectedRoute && unlocked;
+
+  // saiu da Gestão Contábil (para outro módulo ou Ajustes): bloqueia de novo; entre Clientes, Recebimentos e DAS segue aberta
+  useEffect(() => {
+    if (!protectedRoute && unlocked) void lock().catch(() => undefined);
+  }, [protectedRoute, unlocked, lock]);
 
   useEffect(() => {
     if (!open) return undefined;
