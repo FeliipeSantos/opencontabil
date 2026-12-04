@@ -21,6 +21,8 @@ class User(db.Model):
     avatar: Mapped[str | None] = mapped_column(Text)
     avatar_image: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     avatar_mime: Mapped[str | None] = mapped_column(Text)
+    # PIN da Gestão Contábil (Ajustes > Perfil), guardado como a senha: scrypt$<salt>$<hash>
+    pin_hash: Mapped[str | None] = mapped_column(Text)
 
 
 class Session(db.Model):
@@ -33,6 +35,8 @@ class Session(db.Model):
     username: Mapped[str] = mapped_column(Text, ForeignKey("core_users.username", ondelete="CASCADE", onupdate="CASCADE"), nullable=False)
     created_at: Mapped[int] = mapped_column(Integer, nullable=False)
     expires_at: Mapped[int] = mapped_column(Integer, nullable=False)
+    # quando o PIN da Gestão Contábil foi digitado (ou usado pela última vez) nesta sessão
+    pin_unlocked_at: Mapped[int | None] = mapped_column(Integer)
 
 
 class NotificationState(db.Model):

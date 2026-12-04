@@ -1,4 +1,4 @@
-import { AppstoreOutlined, CheckCircleFilled, DesktopOutlined, MoonOutlined, SettingOutlined, SunOutlined, UserOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, DesktopOutlined, MoonOutlined, SettingOutlined, SunOutlined, UserOutlined } from '@ant-design/icons';
 import { Tabs } from 'antd';
 import { Plug, SlidersHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -7,7 +7,6 @@ import styled, { css } from 'styled-components';
 
 import { Page } from '@/core/layout/Page';
 import { IntegrationsSettings } from '@/core/settings/IntegrationsSettings';
-import { ModulesSettings } from '@/core/settings/ModulesSettings';
 import { About, Panel, Row } from '@/core/settings/layout';
 import { ProfileSettings } from '@/core/settings/ProfileSettings';
 import { THEME_MODES, type ThemeMode, useThemeMode } from '@/core/theme/themeMode';
@@ -140,7 +139,7 @@ function Preferences() {
 }
 
 // a primeira aba é a que abre sem ?aba= no endereço
-const TABS = ['perfil', 'preferencias', 'modulos', 'integracoes'] as const;
+const TABS = ['perfil', 'preferencias', 'integracoes'] as const;
 type SettingsTab = (typeof TABS)[number];
 
 /** Settings of the system. Each tab groups one kind of setting; the open tab is in the address (?aba=preferencias). */
@@ -170,12 +169,6 @@ export function SettingsPage() {
               </span>
             ),
             children: <Preferences />,
-          },
-          {
-            key: 'modulos',
-            label: 'Módulos',
-            icon: <AppstoreOutlined />,
-            children: <ModulesSettings />,
           },
           {
             key: 'integracoes',

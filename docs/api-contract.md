@@ -86,13 +86,13 @@ O banco é compartilhado entre as implementações: as tabelas `core_*`, `projec
 
 | Método e rota | Resposta |
 |---|---|
-| `GET /api/profile` | `{ user, name, avatar, createdAt }`. `name` é o nome de exibição (`null` sem nome). |
+| `GET /api/profile` | `{ user, name, avatar, createdAt, pinEnabled }`. `name` é o nome de exibição (`null` sem nome). |
 | `PUT /api/profile` `{ name, avatar }` | Salva nome e avatar e devolve o perfil. |
 | `GET /api/profile/avatar` | A foto enviada (`image/png`, `image/jpeg` ou `image/webp`); `404` sem foto. |
 | `POST /api/profile/password` `{ currentPassword, newPassword }` | `200 { user }`. Encerra as outras sessões do usuário e mantém a que fez a troca. |
 | `POST /api/profile/username` `{ currentPassword, newUsername }` | `200 { user }` com o novo login. O login é o e-mail da pessoa, guardado em minúsculas. Sessões, favoritos, notificações e o `updated_by` dos registros passam para o novo nome. |
 
-- **Senha atual:** as duas trocas pedem a senha atual. Errada: `400 { "error": "Senha atual incorreta." }` (nunca `401`, que a tela trata como sessão expirada).
+- **Senha atual:** as trocas e o PIN pedem a senha atual. Errada: `400 { "error": "Senha atual incorreta." }` (nunca `401`, que a tela trata como sessão expirada).
 - **Limite:** as senhas atuais erradas contam no mesmo limite do login (5 por IP em 15 minutos); passando dele, `429`.
 - **Avatar:** `null` (a tela mostra as iniciais), `{ kind: "preset", seed }` (ilustração desenhada pela tela a partir da semente, `^[\w-]{1,64}$`) ou `{ kind: "image", url }` (foto enviada; o `url` muda a cada troca). No `PUT`, envie `{ kind: "upload", dataUrl }` para uma foto nova (JPG, PNG ou WebP de até 512 KB, conferida pela assinatura do arquivo) ou `{ kind: "image" }` para manter a atual.
 - **Nome:** até 80 caracteres; vazio volta a `null`.
@@ -116,17 +116,21 @@ Serviços externos da instalação, em Ajustes > Integrações. O Assistente de 
 - **`login.state`:** `starting`, `waiting` (esperando a pessoa na página), `checking`, `success`, `failed` (com `message`) ou `canceled`. A tela consulta o status a cada 2 segundos enquanto o login está aberto.
 - **Uma pessoa:** é para usar só a própria assinatura. Os termos da Anthropic permitem entrar no Claude Code oficial com a própria assinatura, mas não oferecer esse login a outras pessoas; a OpenAI indica o login do ChatGPT para "trusted runners" (máquinas de confiança).
 
-### Módulos: `/api/modules`
+### PIN da Gestão Contábil: `/api/profile/pin`
+
+Clientes, Recebimentos e Geração de DAS (tudo em `/api/clients`) podem pedir um PIN, definido em Ajustes > Perfil.
 
 | Rota | Resposta |
 |---|---|
-| `GET /api/modules` | `{ disabled: [...] }`: módulos desligados em Ajustes > Módulos (vale para a instalação toda) |
-| `PUT /api/modules` | Corpo `{ "disabled": [...] }` com as chaves `clients`, `receipts`, `das`, `intelligence`, `reforma`, `projects` e `boards`. Devolve o mesmo formato. `400 Módulo inválido` para outra chave. A Visão Geral fica sempre ligada |
+| `GET /api/profile/pin` | `{ enabled, unlocked }`. Sem PIN, `unlocked` é sempre `true` |
+| `POST /api/profile/pin` `{ currentPassword, pin }` | Define ou troca o PIN e devolve o status. Fecha a Gestão Contábil nas outras sessões e deixa aberta a que fez a troca. `400 O PIN precisa ter de 4 a 8 números.` |
+| `POST /api/profile/pin/remove` `{ currentPassword }` | Remove o PIN (também serve para quem esqueceu o PIN) |
+| `POST /api/profile/pin/unlock` `{ pin }` | Abre a Gestão Contábil nesta sessão. `400 PIN incorreto.`; `429` depois de 5 erros em 15 minutos (o mesmo limite do login, por IP) |
+| `POST /api/profile/pin/lock` | Fecha a Gestão Contábil nesta sessão |
 
-- **Módulo desligado:** sai do menu e da Visão Geral; a tela mostra que está desativado; a API dele responde `403 Módulo desativado em Ajustes > Módulos`.
-- **APIs de cada módulo:** `receipts` (`/api/clients/receipts` e `/api/clients/service-types`), `das` (`/api/clients/das`), `intelligence`, `reforma`, `projects`, `boards` e `clients` (`/api/clients`). Com Clientes desligado, a lista (`GET`) continua respondendo, porque Recebimentos e DAS a usam; só as alterações são bloqueadas.
-- **Coletas:** com Publicações ou Calendário desligado, `flask intel scheduled` e `flask reforma scheduled` não rodam a coleta diária. A coleta manual também fica bloqueada pela API.
-- **No banco:** `core_settings`, chave `modules.disabled`. Os dados dos módulos são mantidos.
+- **Bloqueada:** com PIN e sem abrir, toda rota em `/api/clients` responde `423 { "error": "A Gestão Contábil está bloqueada. Digite o PIN para abrir.", "pinRequired": true }` e a tela pede o PIN.
+- **Quanto tempo fica aberta:** só na sessão de login que digitou o PIN. Fecha depois de 30 minutos sem chamar `/api/clients`, ao sair e quando o PIN é trocado ou removido.
+- **No banco:** `core_users.pin_hash` (scrypt, como a senha) e `core_sessions.pin_unlocked_at`.
 
 ## 5. Portal de Projetos: `/api/projects`
 
@@ -161,7 +165,6 @@ Módulo Quadros, no grupo Controle: quadros no estilo do Trello, com listas e ca
 - **Cartão:** `{ id, title, description, labelIds, due ("AAAA-MM-DD" ou null), dueDone, checklist: [{ id, text, done }], completed, archived, comments: [{ id, author, text, createdAt, editedAt }], activity: [{ id, author, text, createdAt }], createdAt }`. `activity` é o histórico escrito pela tela (criou, moveu, concluiu), até 200 eventos; até 500 comentários por cartão.
 - **Cores:** `blue`, `green`, `orange`, `purple`, `red` e `gray`.
 - **Limites:** nome até 120 caracteres; até 100 listas, 1000 cartões por lista, 30 etiquetas e 200 itens de checklist por cartão.
-- **Módulos:** a chave em Ajustes > Módulos é `boards`.
 - **No banco:** `boards_boards`, uma linha por quadro com o documento em `data`.
 
 ## 6. Publicações: `/api/intelligence`

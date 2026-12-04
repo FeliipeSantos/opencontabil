@@ -4,7 +4,7 @@ import styled from 'styled-components';
 
 import { GlobalHeader } from '@/core/layout/GlobalHeader';
 import { LayoutContext } from '@/core/layout/layoutContext';
-import { ModuleGate } from '@/core/modules/ModuleGate';
+import { PinGate } from '@/core/pin/PinGate';
 import { colors, palette } from '@/theme';
 
 /** Below this width the modules no longer fit in the top bar and move to the menu button. */
@@ -51,9 +51,9 @@ export function AppLayout() {
       <Shell>
         <GlobalHeader />
         <Main>
-          <ModuleGate>
+          <PinGate>
             <Outlet />
-          </ModuleGate>
+          </PinGate>
         </Main>
       </Shell>
     </LayoutContext.Provider>

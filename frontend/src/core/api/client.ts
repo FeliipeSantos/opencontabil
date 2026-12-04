@@ -1,7 +1,8 @@
 /**
  * Client for the backend API. The session travels in an HttpOnly cookie sent by
  * the browser; a 401 answer means the session expired, and every listener of
- * onSessionExpired is notified (the app returns to the login screen).
+ * onSessionExpired is notified (the app returns to the login screen). A 423 answer
+ * means the Gestão Contábil is locked by its PIN, and onPinRequired is notified.
  */
 
 export class ApiError extends Error {
@@ -26,6 +27,16 @@ const sessionListeners = new Set<Listener>();
 export function onSessionExpired(listener: Listener): () => void {
   sessionListeners.add(listener);
   return () => sessionListeners.delete(listener);
+}
+
+/** Status of a call refused because the Gestão Contábil is locked by its PIN. */
+export const PIN_REQUIRED_STATUS = 423;
+const pinListeners = new Set<Listener>();
+
+/** Subscribes to calls refused by the PIN lock; returns the unsubscribe function. */
+export function onPinRequired(listener: Listener): () => void {
+  pinListeners.add(listener);
+  return () => pinListeners.delete(listener);
 }
 
 interface RequestOptions {
@@ -57,6 +68,7 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, signal
     sessionListeners.forEach((listener) => listener());
     throw new SessionExpiredError();
   }
+  if (response.status === PIN_REQUIRED_STATUS) pinListeners.forEach((listener) => listener());
   if (!response.ok) {
     const message = typeof data?.error === 'string' ? data.error : `Erro ${response.status}`;
     throw new ApiError(response.status, message);

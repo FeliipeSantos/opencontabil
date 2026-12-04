@@ -1,4 +1,4 @@
-import { CameraOutlined, CheckCircleFilled, EditOutlined, KeyOutlined, UserOutlined } from '@ant-design/icons';
+import { CameraOutlined, CheckCircleFilled, EditOutlined, KeyOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
 import { App, Button, Form, Input, Modal } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import { useAuth } from '@/core/auth/authContext';
 import { type AvatarChoice, displayName, type Profile, profileApi } from '@/core/auth/profile';
 import { useCharLimit } from '@/core/hooks/useCharLimit';
 import { useLoad } from '@/core/hooks/useLoad';
+import { PIN_FORMAT_MESSAGE, PIN_PATTERN, usePin } from '@/core/pin/pinContext';
 import { About, Panel, Row } from '@/core/settings/layout';
 import { ErrorState, IconCircle, LoadingState } from '@/core/ui';
 import { initials, usePresetUri } from '@/core/ui/avatar';
@@ -503,12 +504,104 @@ function PasswordModal({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
+interface PinValues {
+  currentPassword: string;
+  pin: string;
+  confirmPin: string;
+}
+
+type PinAction = 'set' | 'remove';
+
+/** Sets, changes or removes the PIN of the Gestão Contábil; every change asks for the account password. */
+function PinModal({ action, enabled, onClose, onSaved }: { action: PinAction | null; enabled: boolean; onClose: () => void; onSaved: (enabled: boolean) => void }) {
+  const { message } = App.useApp();
+  const { setStatus } = usePin();
+  const [form] = Form.useForm<PinValues>();
+  const [saving, setSaving] = useState(false);
+  const passwordLimit = useCharLimit('password', { showCount: false });
+  const removing = action === 'remove';
+
+  async function submit({ currentPassword, pin }: PinValues) {
+    setSaving(true);
+    try {
+      const status = removing ? await profileApi.removePin(currentPassword) : await profileApi.setPin(currentPassword, pin);
+      setStatus(status);
+      onSaved(status.enabled);
+      message.success(removing ? 'PIN removido. A Gestão Contábil abre sem PIN.' : enabled ? 'PIN trocado.' : 'PIN definido. A Gestão Contábil passa a pedir o PIN.');
+      onClose();
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const title = removing ? 'Remover PIN' : enabled ? 'Trocar PIN' : 'Definir PIN';
+  return (
+    <Modal
+      open={action !== null}
+      onCancel={onClose}
+      title={title}
+      width={440}
+      destroyOnHidden
+      footer={[
+        <Button key="cancel" onClick={onClose}>
+          Cancelar
+        </Button>,
+        <Button key="save" type="primary" danger={removing} loading={saving} onClick={() => form.submit()}>
+          {title}
+        </Button>,
+      ]}
+    >
+      <Note $spaced>
+        {removing
+          ? 'Sem o PIN, Clientes, Recebimentos e Geração de DAS abrem direto para quem estiver conectado.'
+          : 'O PIN é pedido para abrir Clientes, Recebimentos e Geração de DAS. Use de 4 a 8 números. Você continua com acesso aqui; nas outras sessões o PIN é pedido de novo.'}
+      </Note>
+      <Form<PinValues> form={form} layout="vertical" requiredMark={false} onFinish={submit} preserve={false}>
+        <Form.Item label="Senha atual" name="currentPassword" rules={[{ required: true, message: 'Informe a senha atual' }]}>
+          <Input.Password autoComplete="current-password" {...passwordLimit} />
+        </Form.Item>
+        {!removing && (
+          <>
+            <Form.Item
+              label={enabled ? 'Novo PIN' : 'PIN'}
+              name="pin"
+              rules={[
+                { required: true, message: 'Informe o PIN' },
+                { pattern: PIN_PATTERN, message: PIN_FORMAT_MESSAGE },
+              ]}
+            >
+              <Input.Password inputMode="numeric" autoComplete="off" maxLength={8} />
+            </Form.Item>
+            <Form.Item
+              label="Confirme o PIN"
+              name="confirmPin"
+              dependencies={['pin']}
+              rules={[
+                { required: true, message: 'Repita o PIN' },
+                ({ getFieldValue }) => ({
+                  validator: (_, value: string) => (!value || value === getFieldValue('pin') ? Promise.resolve() : Promise.reject(new Error('Os PINs não são iguais'))),
+                }),
+              ]}
+            >
+              <Input.Password inputMode="numeric" autoComplete="off" maxLength={8} />
+            </Form.Item>
+          </>
+        )}
+      </Form>
+    </Modal>
+  );
+}
+
 /** "Meu perfil" tab of Ajustes: who you are (name, login and avatar) and how you sign in. */
 export function ProfileSettings() {
   const { setProfile } = useAuth();
   const loaded = useLoad(profileApi.get, []);
   const [editing, setEditing] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [pinAction, setPinAction] = useState<PinAction | null>(null);
+  const { status: pinStatus, lock } = usePin();
 
   if (loaded.error) return <ErrorState message={loaded.error} onRetry={loaded.reload} />;
   const profile = loaded.data;
@@ -578,9 +671,57 @@ export function ProfileSettings() {
             </Fact>
           </Facts>
         </Row>
+        <Row>
+          <About>
+            <IconCircle $tone="blue" $size={36} aria-hidden>
+              <LockOutlined />
+            </IconCircle>
+            <div>
+              <h2>PIN da Gestão Contábil</h2>
+              <p>Protege Clientes, Recebimentos e Geração de DAS com um PIN de 4 a 8 números.</p>
+            </div>
+          </About>
+          <Facts>
+            <Fact>
+              <div>
+                <dt>PIN</dt>
+                <dd>
+                  {profile.pinEnabled
+                    ? 'Pedido uma vez em cada acesso. Fecha sozinho após 30 minutos sem usar a Gestão Contábil.'
+                    : 'Desligado: a Gestão Contábil abre direto. Defina um PIN para pedir antes de abrir.'}
+                </dd>
+              </div>
+              <FactValue>
+                {profile.pinEnabled ? 'Ativo' : 'Desligado'}
+                <LinkButton type="link" size="small" onClick={() => setPinAction('set')}>
+                  {profile.pinEnabled ? 'Trocar PIN' : 'Definir PIN'}
+                </LinkButton>
+                {profile.pinEnabled && (
+                  <LinkButton type="link" size="small" danger onClick={() => setPinAction('remove')}>
+                    Remover PIN
+                  </LinkButton>
+                )}
+              </FactValue>
+            </Fact>
+            {profile.pinEnabled && pinStatus?.unlocked && (
+              <Fact>
+                <div>
+                  <dt>Aberta neste acesso</dt>
+                  <dd>Bloqueie ao sair de perto do computador; o PIN é pedido de novo.</dd>
+                </div>
+                <FactValue>
+                  <LinkButton type="link" size="small" icon={<LockOutlined />} onClick={() => void lock().catch(() => undefined)}>
+                    Bloquear agora
+                  </LinkButton>
+                </FactValue>
+              </Fact>
+            )}
+          </Facts>
+        </Row>
       </Panel>
       <EditProfileModal profile={profile} open={editing} onClose={() => setEditing(false)} onSaved={saved} />
       <PasswordModal open={changingPassword} onClose={() => setChangingPassword(false)} />
+      <PinModal action={pinAction} enabled={profile.pinEnabled} onClose={() => setPinAction(null)} onSaved={(pinEnabled) => saved({ ...profile, pinEnabled })} />
     </>
   );
 }

@@ -58,11 +58,11 @@ def _before_request():
     if request.method in WRITE_METHODS and not (request.headers.get("Content-Type") or "").startswith("application/json"):
         return json_error(415, "Envie o conteúdo como application/json")
 
-    # módulo desligado em Ajustes > Módulos: a API dele também fica fechada
-    from app.core.modules import DISABLED_MESSAGE, blocked_module
+    # Gestão Contábil com PIN: fechada até o PIN ser digitado nesta sessão
+    from app.core.pin import LOCKED_MESSAGE, blocked
 
-    if blocked_module(path, request.method):
-        return json_error(403, DISABLED_MESSAGE)
+    if blocked(path, g.user):
+        return json_response({"error": LOCKED_MESSAGE, "pinRequired": True}, 423)
     return None
 
 

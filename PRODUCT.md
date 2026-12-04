@@ -17,7 +17,7 @@ Sistema interno do escritório contábil que reúne, num lugar só, o acompanham
 - **Inteligência Contábil:** Publicações (coleta diária de atualizações fiscais, tributárias e trabalhistas em fontes oficiais, com marcação de lidas e ignoradas) e Calendário (obrigações, prazos e início de vigência, só de atos oficiais e sempre com o trecho do ato).
 - **Gestão Contábil:** Clientes, Recebimentos (saldo, crédito e em aberto por cliente) e Geração de DAS dos MEI.
 - **Controle:** Portal de Projetos (status report com atividades, subatividades e pontos de atenção, exportado em PDF A4) e Quadros (Kanban no estilo Trello).
-- **Visão Geral:** painel inicial com o resumo dos módulos habilitados.
+- **Visão Geral:** painel inicial com prazos, projetos, documentos alterados e publicações (sem dados da Gestão Contábil).
 
 Sucesso é o contador não perder prazo nem mudança de legislação, saber quem deve o quê, e apresentar o andamento dos projetos aos clientes sem depender de várias ferramentas pagas.
 
@@ -37,7 +37,7 @@ Feito sob medida para a rotina de um escritório, auto-hospedado e com os dados 
 
 - Web: Flask + SQLite no backend; React + TypeScript + Ant Design 5 + styled-components no frontend. Tema por tokens em `frontend/src/theme.ts`; estilos inline proibidos pelo lint.
 - Interface toda em português do Brasil, com termos contábeis e fiscais (competência, DAS, MEI, CNPJ, CONFAZ, NF-e, IBS).
-- Módulos podem ser ligados e desligados em Ajustes > Módulos; Visão Geral fica sempre ligada.
+- Todos os módulos ficam sempre disponíveis. A Gestão Contábil (Clientes, Recebimentos, Geração de DAS) pode pedir um PIN, definido em Ajustes > Perfil, e fica fora da Visão Geral.
 - Dados de clientes nunca vão para o repositório.
 - A análise por IA das publicações (impacto, quem é afetado, providência) existe parcialmente (resumo com nível de confiança) e segue em evolução.
 - Emissão automática do DAS não existe: exigiria a API Integra Contador do Serpro (contratação com e-CNPJ).

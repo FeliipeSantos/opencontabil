@@ -5,8 +5,13 @@
     GET  /avatar      -> the uploaded photo (image/png, image/jpeg or image/webp)
     POST /password    { currentPassword, newPassword } -> { user }
     POST /username    { currentPassword, newUsername } -> { user }   (newUsername: e-mail)
+    GET  /pin         -> { enabled, unlocked }                         (PIN da Gestão Contábil)
+    POST /pin         { currentPassword, pin } -> { enabled, unlocked }  (define ou troca)
+    POST /pin/remove  { currentPassword } -> { enabled, unlocked }
+    POST /pin/unlock  { pin } -> { enabled, unlocked }                 (abre nesta sessão)
+    POST /pin/lock    -> { enabled, unlocked }                         (fecha nesta sessão)
 
-profile = { user, name, avatar, createdAt }, where avatar is null (the screen
+profile = { user, name, avatar, createdAt, pinEnabled }, where avatar is null (the screen
 shows the initials), { kind: "preset", seed } (illustration drawn by the screen from the seed)
 or { kind: "image", url } (photo uploaded by the user).
 
@@ -23,11 +28,12 @@ import re
 
 from flask import Blueprint, Response, current_app, g, request
 
+from app.core import pin
 from app.core.auth import COOKIE_NAME, LoginThrottle, _client_ip, _token_hash
 from app.core.database import now_ms, utc_now_iso
 from app.core.http import json_error, json_response
 from app.core.models import User
-from app.core.users import UserError, assert_valid_email, get_password_hash, rename_user, set_password, verify_password
+from app.core.users import UserError, assert_valid_email, get_password_hash, hash_password, rename_user, set_password, verify_password
 from app.extensions import db
 
 MAX_BODY_BYTES = 4 * 1024
@@ -36,6 +42,7 @@ MAX_PROFILE_BODY_BYTES = 1024 * 1024
 MAX_IMAGE_BYTES = 512 * 1024
 MAX_NAME_LENGTH = 80
 WRONG_PASSWORD_MESSAGE = "Senha atual incorreta."
+WRONG_PIN_MESSAGE = "PIN incorreto."
 SEED_PATTERN = re.compile(r"^[\w-]{1,64}$", re.ASCII)
 DATA_URL = re.compile(r"^data:(image/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$")
 # assinatura de cada formato aceito: o conteúdo precisa ser mesmo a imagem declarada
@@ -63,20 +70,25 @@ def _text(data: dict, key: str) -> str:
     return value if isinstance(value, str) else ""
 
 
-def _check_current_password(password: str):
-    """None when the password is right; otherwise the error response (wrong or too many tries).
-    Never 401: that status means "session expired" to the screen."""
+def _check_secret(secret: str, stored: str | None, wrong_message: str):
+    """None when the secret matches the stored hash; otherwise the error response (wrong or too
+    many tries, in the same per-IP limit as the login). Never 401: that status means
+    "session expired" to the screen."""
     throttle: LoginThrottle = current_app.extensions["login_throttle"]
     ip = _client_ip()
     now = now_ms()
     wait = throttle.blocked_for(ip, now)
     if wait:
         return json_error(429, f"Muitas tentativas. Tente novamente em {math.ceil(wait / 60)} min.")
-    if not verify_password(password, get_password_hash(g.user)):
+    if not verify_password(secret, stored):
         throttle.register_failure(ip, now)
-        return json_error(400, WRONG_PASSWORD_MESSAGE)
+        return json_error(400, wrong_message)
     throttle.clear(ip)
     return None
+
+
+def _check_current_password(password: str):
+    return _check_secret(password, get_password_hash(g.user), WRONG_PASSWORD_MESSAGE)
 
 
 def _avatar_json(user: User):
@@ -94,6 +106,7 @@ def _profile_json(user: User):
         "name": user.display_name,
         "avatar": _avatar_json(user),
         "createdAt": user.created_at,
+        "pinEnabled": bool(user.pin_hash),
     }
 
 
@@ -205,3 +218,63 @@ def change_username():
     except UserError as err:
         return json_error(400, str(err))
     return json_response({"user": new_username})
+
+
+# ── PIN da Gestão Contábil ──────────────────────────────────────────────────────────────
+
+
+@bp.get("/pin")
+def pin_status():
+    return json_response(pin.status(g.user))
+
+
+@bp.post("/pin")
+def set_pin():
+    """Sets or changes the PIN (asks for the account password). Other sessions close the
+    Gestão Contábil; this one stays open, since the password was just confirmed."""
+    data = _body()
+    refused = _check_current_password(_text(data, "currentPassword"))
+    if refused:
+        return refused
+    new_pin = data.get("pin")
+    if not pin.valid_pin(new_pin):
+        return json_error(400, pin.PIN_FORMAT_MESSAGE)
+    db.session.get(User, g.user).pin_hash = hash_password(new_pin)
+    pin.lock_all(g.user)
+    pin.unlock(pin.current_session())
+    db.session.commit()
+    return json_response(pin.status(g.user))
+
+
+@bp.post("/pin/remove")
+def remove_pin():
+    """Turns the PIN off (asks for the account password: also the way out of a forgotten PIN)."""
+    refused = _check_current_password(_text(_body(), "currentPassword"))
+    if refused:
+        return refused
+    db.session.get(User, g.user).pin_hash = None
+    pin.lock_all(g.user)
+    db.session.commit()
+    return json_response(pin.status(g.user))
+
+
+@bp.post("/pin/unlock")
+def unlock_pin():
+    user = db.session.get(User, g.user)
+    if not user.pin_hash:
+        return json_response(pin.status(g.user))
+    refused = _check_secret(_text(_body(), "pin"), user.pin_hash, WRONG_PIN_MESSAGE)
+    if refused:
+        return refused
+    pin.unlock(pin.current_session())
+    db.session.commit()
+    return json_response(pin.status(g.user))
+
+
+@bp.post("/pin/lock")
+def lock_pin():
+    session = pin.current_session()
+    if session is not None:
+        session.pin_unlocked_at = None
+        db.session.commit()
+    return json_response(pin.status(g.user))

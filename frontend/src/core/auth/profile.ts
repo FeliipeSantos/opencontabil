@@ -9,6 +9,14 @@ export interface Profile {
   name: string | null;
   avatar: ProfileAvatar;
   createdAt: string;
+  /** A PIN protects the Gestão Contábil (set in Ajustes > Perfil). */
+  pinEnabled: boolean;
+}
+
+/** PIN of the Gestão Contábil: whether it exists and whether this login session already typed it. */
+export interface PinStatus {
+  enabled: boolean;
+  unlocked: boolean;
 }
 
 /** Avatar sent on save: keep the uploaded photo, send a new one, an illustration or none. */
@@ -21,6 +29,12 @@ export const profileApi = {
     apiRequest<{ user: string }>('/api/profile/password', { method: 'POST', body: { currentPassword, newPassword } }),
   changeUsername: (currentPassword: string, newUsername: string) =>
     apiRequest<{ user: string }>('/api/profile/username', { method: 'POST', body: { currentPassword, newUsername } }),
+  pinStatus: () => apiRequest<PinStatus>('/api/profile/pin'),
+  /** Sets or changes the PIN; this session stays open, the others close. */
+  setPin: (currentPassword: string, pin: string) => apiRequest<PinStatus>('/api/profile/pin', { method: 'POST', body: { currentPassword, pin } }),
+  removePin: (currentPassword: string) => apiRequest<PinStatus>('/api/profile/pin/remove', { method: 'POST', body: { currentPassword } }),
+  unlockPin: (pin: string) => apiRequest<PinStatus>('/api/profile/pin/unlock', { method: 'POST', body: { pin } }),
+  lockPin: () => apiRequest<PinStatus>('/api/profile/pin/lock', { method: 'POST' }),
 };
 
 /** Name shown for the user: the display name, or the login name when there is none. */
